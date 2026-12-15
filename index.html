@@ -25,7 +25,7 @@ window.addEventListener("error", function (e) {
 </script>
 <style>
 :root{
-  --bg:#E7EAE3; --paper:#FFFFFF; --ink:#1D2B22; --muted:#6A746C; --line:#D2D7CE;
+  --bg:#E7EAE3; --paper:#FFFFFF; --ink:#1D2B22; --muted:#46536A; --line:#D2D7CE;
   --ok:#2E7A4C; --warn:#C23B2E; --warnbg:#FBE7E4; --low:#D5730A; --lowbg:#FDEBD3; --citrus:#F2C230;
   --mono:'Space Mono',ui-monospace,Menlo,monospace;
   --sans:'Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,sans-serif;
@@ -38,7 +38,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--citrus);outline-offset:2px}
 .hide{display:none!important}
-.srch{width:36px;height:34px;border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex:none}
+.srch{width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex:none}
 .srch svg{width:19px;height:19px}
 .sbar{position:sticky;top:var(--tabs-top,108px);z-index:16;display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
 .sbar input{flex:1;min-width:0;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:18px;background:#fff}
@@ -53,8 +53,8 @@ input,textarea,select{font:inherit;color:inherit}
 .top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:calc(var(--safe-t) + 10px) 14px 10px}
 .top-row{display:flex;align-items:center;gap:10px}
 .brand{font-weight:900;font-size:19px;flex:1;white-space:nowrap}
-.date-in{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:6px 8px;color:#fff;font-family:var(--mono);font-size:14px;color-scheme:dark}
-.who{background:var(--citrus);color:var(--ink);font-weight:700;border-radius:999px;padding:6px 14px;font-size:15px;min-width:52px;white-space:nowrap}
+.date-in{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:6px 8px;min-height:44px;color:#fff;font-family:var(--mono);font-size:14px;color-scheme:dark}
+.who{background:var(--citrus);color:var(--ink);font-weight:700;border-radius:999px;padding:6px 14px;min-height:44px;font-size:15px;min-width:52px;white-space:nowrap}
 .sync{width:9px;height:9px;border-radius:50%;flex:none}
 .sync.on{background:#5BD88A}.sync.local{background:var(--citrus)}
 .bar{margin-top:10px;height:6px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden}
@@ -66,7 +66,7 @@ input,textarea,select{font:inherit;color:inherit}
 /* ---------- category tabs ---------- */
 .tabs{position:sticky;top:var(--tabs-top,108px);z-index:15;display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--catbg,var(--bg));scrollbar-width:none;border-bottom:1px solid rgba(0,0,0,.08)}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;border-radius:10px;padding:7px 12px 6px;background:var(--ct);border:1px solid rgba(0,0,0,.08);text-align:left;position:relative;overflow:hidden}
+.tab{flex:none;border-radius:10px;padding:7px 12px 6px;min-height:48px;background:var(--ct);border:1px solid rgba(0,0,0,.08);text-align:left;position:relative;overflow:hidden}
 .tab::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cc)}
 .tab .t{font-weight:700;font-size:15px;display:block}
 .tab .p{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
@@ -84,11 +84,11 @@ main{padding:6px 12px calc(84px + var(--safe-b))}
 .cat-h .act.reqb{background:#C23B2E;color:#fff;border-color:#C23B2E;font-weight:900}
 .cat-h .act + .act.reqb{margin-left:6px}
 .cat-h .act.reqb.ok{background:var(--ok);border-color:var(--ok);opacity:1}
-.cat-h .act{margin-left:auto;font-size:13px;padding:5px 9px;border:1px solid rgba(0,0,0,.12);border-radius:8px;background:#fff}
+.cat-h .act{margin-left:auto;font-size:13px;padding:5px 9px;min-height:44px;border:1px solid rgba(0,0,0,.12);border-radius:8px;background:#fff}
 .row{display:flex;align-items:center;gap:10px;width:100%;background:rgba(255,255,255,.5);border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:10px 12px;margin-bottom:6px;text-align:left;min-height:60px}
 .row .nm{flex:1;min-width:0}
 .row .nm b{display:flex;align-items:center;gap:5px;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden}
-.row .nm span.s{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm span.s{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .val{font-family:var(--mono);font-weight:700;font-size:24px;text-align:right;line-height:1.1;flex:none;max-width:48%}
 .row .val em{font-style:normal;font-family:var(--sans);font-size:13px;font-weight:500;color:var(--muted);margin-left:2px}
 .row .val.multi{font-size:17px}
@@ -107,7 +107,7 @@ main{padding:6px 12px calc(84px + var(--safe-b))}
 
 /* ---------- bottom nav ---------- */
 nav.bn{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--paper);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
-nav.bn button{flex:1;padding:10px 0 8px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+nav.bn button{flex:1;padding:10px 0 8px;min-height:56px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
 nav.bn button svg{width:22px;height:22px}
 nav.bn button.on{color:var(--ink);font-weight:700}
 nav.bn button.on svg{stroke:var(--ok)}
@@ -189,7 +189,7 @@ nav.bn .dot{position:absolute;top:6px;left:calc(50% + 8px);background:var(--warn
 .sheet.show{transform:none}
 .sh-head{display:flex;align-items:flex-start;gap:10px}
 .sh-head div{flex:1}.sh-head b{font-size:21px;font-weight:900;display:block}.sh-head span{font-size:13px;color:var(--muted)}
-.sh-x{font-size:26px;line-height:1;padding:2px 8px;color:var(--muted)}
+.sh-x{font-size:26px;line-height:1;padding:2px 8px;min-width:44px;min-height:44px;color:var(--muted)}
 .pick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
 .pick button{border:2px solid var(--line);border-radius:14px;padding:18px 0;font-size:21px;font-weight:900;background:var(--paper)}
 .pick button.on{border-color:var(--ink);background:var(--citrus)}
@@ -200,7 +200,7 @@ nav.bn .dot{position:absolute;top:6px;left:calc(50% + 8px);background:var(--warn
 .panel.alert{border:2px solid var(--warn);background:#FFF8F7}
 .panel.fin{border:2px solid var(--ok);background:#F2FAF4}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:14px;background:var(--paper)}
+.chip{border:1px solid var(--line);border-radius:8px;padding:5px 9px;min-height:44px;font-size:14px;background:var(--paper)}
 .chip.w{background:var(--warnbg);border-color:#EDC0BA;color:var(--warn);font-weight:700}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:12px 14px;font-weight:700;font-size:15px;border:1px solid var(--line);background:var(--paper);width:100%}
@@ -248,7 +248,7 @@ select.in{appearance:auto}
 .ed-row input{border:1px solid var(--line);border-radius:8px;padding:8px 6px;background:var(--bg);min-width:0}
 .ed-row .n{flex:1}.ed-row .u{width:62px;text-align:center}.ed-row .m{width:48px;text-align:center;-moz-appearance:textfield}
 .ed-row .m::-webkit-inner-spin-button,.ed-row .m::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.ed-row button,.ed-row select{width:32px;height:36px;border-radius:8px;background:var(--bg);font-size:14px;flex:none;border:0}
+.ed-row button,.ed-row select{width:40px;height:44px;border-radius:8px;background:var(--bg);font-size:14px;flex:none;border:0}
 .ed-row .rqb{font-weight:900;color:#B7BDB5}.ed-row .rqb.on{background:var(--warn);color:#fff}
 .ed-row .rmb{font-weight:900;color:#B7BDB5;font-size:11px!important;padding:0!important}.ed-row .rmb.on{background:#7B4FC9;color:#fff}
 .ed-row .del{color:var(--warn)}
@@ -305,7 +305,7 @@ select.in{appearance:auto}
 .ed-row input.be-on,#sP.be-on{outline:3px solid var(--citrus);outline-offset:1px;background:#FFF8DC}
 @media (max-width:420px){.date-in{width:112px!important;font-size:12px!important}.locsw button{padding:5px 8px;font-size:13px}.top-row{gap:6px!important}}
 .locsw{display:flex;background:rgba(255,255,255,.12);border-radius:10px;padding:3px;gap:2px;flex:none}
-.locsw button{padding:5px 10px;border-radius:8px;font-weight:900;font-size:14px;color:rgba(255,255,255,.75)}
+.locsw button{padding:5px 10px;min-height:40px;border-radius:8px;font-weight:900;font-size:14px;color:rgba(255,255,255,.75)}
 .locsw button.on{background:var(--citrus);color:var(--ink)}
 body.loc-mk .top{background:#3B2A4F}
 body.loc-mk .locsw button.on{background:#C9A6F2;color:#2A1A3D}
@@ -335,7 +335,7 @@ body.loc-mk .locsw button.on{background:#C9A6F2;color:#2A1A3D}
 @keyframes wb{50%{opacity:.6}}
 .offl{background:var(--warn);color:#fff;border-radius:6px;padding:1px 6px;font-weight:700}.pend{color:var(--citrus);font-weight:700}
 .cat-h .act.sortb{margin-left:6px}.cat-h .act.sortb.on{background:var(--ink);color:#fff;margin-left:auto}
-.srow{cursor:default}.srow button{width:42px;height:38px;border-radius:9px;background:var(--bg);font-size:18px;font-weight:900;flex:none}
+.srow{cursor:default}.srow button{width:46px;height:44px;border-radius:9px;background:var(--bg);font-size:18px;font-weight:900;flex:none}
 .sfl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}.sfl::-webkit-scrollbar{display:none}
 .sfl button{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;background:#fff}.sfl button b{font-family:var(--mono);margin-left:5px;color:var(--muted)}
 .sfl button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.sfl button.on b{color:var(--citrus)}
@@ -364,7 +364,31 @@ body.big{zoom:1.18}
   .fab .l{display:none}.fab .s{display:inline}
   body.fab-on #vSum{padding-bottom:calc(150px + var(--safe-b))}
 }
-@media (min-width:700px){main,.tabs{max-width:760px;margin:0 auto}.rows{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}}
+@media (min-width:700px){main,.tabs{max-width:760px;margin:0 auto}.rows{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.top-row,.bar,.bar-txt,#speedBar,#histBar{max-width:760px;margin-left:auto;margin-right:auto}nav.bn{max-width:760px;margin:0 auto;left:0;right:0}.sheet{max-width:760px;margin:0 auto}}
+
+/* ===== 2026-12-15 優化：速度列/歷史鎖/卡片快速鍵/危險區 ===== */
+#speedBar{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+#speedBar button{min-height:44px;border-radius:10px;padding:6px 12px;font-weight:900;font-size:14px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25)}
+#speedBar button.on{background:var(--citrus);color:var(--ink);border-color:var(--citrus)}
+#speedBar .nx{background:var(--ok);border-color:var(--ok);margin-left:auto}
+#histBar{display:flex;gap:8px;align-items:center;margin-top:8px;background:#FFF3CD;color:#5C4300;border:2px solid #E2B33A;border-radius:12px;padding:8px 10px;font-weight:700;font-size:14px}
+#histBar .t{flex:1}
+#histBar button{min-height:44px;border-radius:10px;padding:6px 12px;font-weight:900;background:#fff;border:1px solid #E2B33A;color:#5C4300}
+.row{cursor:pointer}
+.row .qk{display:flex;gap:6px;flex:none}
+.row .qk button{min-height:44px;border-radius:10px;padding:6px 10px;font-weight:900;font-size:13px;border:1px solid var(--line);background:#fff}
+.row .qk .qz{color:var(--warn);border-color:#EDC0BA;background:var(--warnbg)}
+.row .qk .qp{color:var(--ok);border-color:#A9D6B8;background:#EEF7F1}
+.kp-quick{grid-template-columns:repeat(3,1fr)}
+.kp-quick button{min-height:52px;font-size:16px}
+#kpUndo{width:100%;min-height:44px;border-radius:12px;font-weight:900;background:var(--lowbg);color:var(--low);border:1px solid #F2C58E}
+.panel.danger{border:2px solid #EDC0BA;background:#FFF8F7}
+details.panel>summary{font-size:17px;font-weight:900;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.set-dirty{background:#FFF3CD;border:2px solid #E2B33A;color:#5C4300;border-radius:12px;padding:10px 12px;font-weight:900;margin:12px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.set-dirty button{min-height:44px;border-radius:10px;padding:6px 12px;font-weight:900;background:#fff;border:1px solid #E2B33A}
+.hist-m>summary{font-weight:900;font-size:16px;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.sbar .sqc{min-width:44px;min-height:44px;font-size:20px;font-weight:900}
+.unconv{color:var(--low);font-weight:900;font-size:12px}
 </style>
 </head>
 <body>
@@ -379,10 +403,12 @@ body.big{zoom:1.18}
   </div>
   <div class="bar"><i id="barFill" style="width:0"></i></div>
   <div class="bar-txt"><span id="barL"></span><span id="barR"></span></div>
+  <div id="histBar" class="hide"></div>
+  <div id="speedBar" class="hide"><button id="spCont" aria-pressed="true">連續點貨 開</button><button id="spOnly" aria-pressed="false">只看未點</button><button class="nx" id="spNext">下一項未點 ›</button></div>
   <button class="reqstrip hide" id="reqStrip"></button>
 </header>
 
-<div id="vCount"><div class="sbar hide" id="sbar"><input type="search" id="sq" placeholder="搜尋品項名稱" autocomplete="off" enterkeyhint="search"><button id="sqX">取消</button></div><div class="tabs" id="tabs"></div><main id="list"></main></div>
+<div id="vCount"><div class="sbar hide" id="sbar"><input type="search" id="sq" placeholder="搜尋品項名稱" autocomplete="off" enterkeyhint="search"><button class="sqc hide" id="sqClear" aria-label="清除搜尋">✕</button><button id="sqX">取消</button></div><div class="tabs" id="tabs"></div><main id="list"></main></div>
 <main id="vSum" class="hide"></main>
 <main id="vHist" class="hide"></main>
 <main id="vSet" class="hide"></main>
@@ -412,9 +438,13 @@ body.big{zoom:1.18}
     <div class="kp-disp"><span class="n" id="kpNum">0</span><span class="u" id="kpUnit"></span></div>
     <div class="kp-tot" id="kpTot"></div>
     <div class="kp-warn" id="kpWarn"></div>
+    <button id="kpUndo" class="hide"></button>
     <div class="kp-quick">
       <button class="ok hide" id="kpOk" hidden>夠用</button>
-      <button class="z" id="kpZero">缺貨</button>
+      <button class="z" id="kpZero">缺貨（0）</button>
+      <button class="ok" id="kpSame">同上次</button>
+      <button id="kpMinus">－1</button>
+      <button id="kpPlus">＋1</button>
       <button data-k="half">½</button>
       <button id="kpClear">清除</button>
     </div>
@@ -559,11 +589,11 @@ if (USE_FB) {
 }
 /* store＝目前位置（倉庫／市場）的資料 */
 /* 待上傳筆數：網路不穩時，存檔會先留在手機，恢復網路自動上傳 */
-const SYNC = { pending: 0 };
+const SYNC = { pending: 0, last: 0 };
 const store = new Proxy({}, { get: (_, k) => {
   const f = stores[LOC][k];
-  if (k !== "setCount" || typeof f !== "function") return f;
-  return (...a) => { SYNC.pending++; setTimeout(() => { if (typeof renderBar === "function" && SYNC.pending) renderBar() }, 2500); const p = Promise.resolve(f(...a)); p.finally(() => { SYNC.pending = Math.max(0, SYNC.pending - 1); if (!SYNC.pending && SYNC.wasOff) { SYNC.wasOff = false; toast("已同步 ✓ 剛才的點貨都上傳了") } if (typeof renderBar === "function") renderBar() }); return p };
+  if (!["setCount", "setNote", "setDone"].includes(k) || typeof f !== "function") return f;
+  return (...a) => { SYNC.pending++; setTimeout(() => { if (typeof renderBar === "function" && SYNC.pending) renderBar() }, 2500); const p = Promise.resolve(f(...a)); p.finally(() => { SYNC.pending = Math.max(0, SYNC.pending - 1); SYNC.last = Date.now(); if (!SYNC.pending && SYNC.wasOff) { SYNC.wasOff = false; toast("已同步 ✓ 剛才的點貨都上傳了") } if (typeof renderBar === "function") renderBar() }); return p };
 } });
 window.addEventListener("offline", () => { SYNC.wasOff = true; if (typeof renderBar === "function") renderBar() });
 window.addEventListener("online", () => { if (typeof renderBar === "function") renderBar() });
@@ -589,15 +619,21 @@ const isZero = e => !!e && (e.vs ? Object.values(e.vs).length > 0 && Object.valu
 /* 第一個單位的數量；其他單位有設換算（ur，例如 地瓜葉捆：1捆＝9小把）就一起折算進來，例如 2捆 4小把 ＝ 2.44捆 */
 /* 叫貨用整件（例如 蒟蒻結 1件＝12包）：點貨也可以直接點「件」，自動換成包數。換算從叫貨的單位規格總表來 */
 function ordUnits(i) { const r = {}, us = units(i); (FL.map[i.id] || []).forEach(m => { const u = String(m.u || "").trim(); if (!u || us.includes(u) || !(m.fx > 1) || /^(kg|KG|Kg|公斤|斤|台斤)$/.test(u) || r[u]) return; r[u] = 1 / m.fx }); return r }
-const effUr = i => ({ ...ordUnits(i), ...(i.ur || {}) });
+/* 使用者 2026-12-15 提供的換算比例（品項設定 ur 有填時以設定為準）：芹菜 1籃＝4捆、地瓜葉 1捆＝9把、山茼蒿 1籃＝4捆。ur 值＝第二單位數／第一單位數，折算時以數量除以此值。 */
+const KNOWN_UR = { "芹菜|捆/籃": { "籃": 0.25 }, "地瓜葉|捆/把": { "把": 9 }, "山茼蒿|捆/籃": { "籃": 0.25 } };
+const effUr = i => ({ ...ordUnits(i), ...(KNOWN_UR[i.n + "|" + units(i).join("/")] || {}), ...(i.ur || {}) });
 const ordUnitHint = i => Object.entries(ordUnits(i)).map(([u, r]) => `1${u}＝${fmt(Math.round(1 / r * 100) / 100)}${units(i)[0]}`).join("、");
 const firstVal = (i, e) => {
   const us = units(i), ur = effUr(i); let v = uVal(i, e, us[0]);
   if (e && e.vs && Object.keys(ur).length) { let add = 0, any = v != null; [...us.slice(1), ...Object.keys(ur).filter(u => !us.includes(u))].forEach(u => { const r = +ur[u], q = e.vs[u]; if (r > 0 && q != null) { add += q / r; any = true } }); if (any) v = Math.round(((v || 0) + add) * 100) / 100 }
   return v;
 };
-const isLow = (i, e) => { if (!e || !minOf(i) || isZero(e)) return false; const v = firstVal(i, e); return v != null && v < minOf(i) };
-const needOf = (i, e) => { if (!e || !minOf(i)) return 0; if (isZero(e)) return minOf(i); const v = firstVal(i, e); return v != null && v < minOf(i) ? +(minOf(i) - v).toFixed(2) : 0 };
+/* 沒換算率的第二單位數量：不能當 0、也不能硬編比例，原樣顯示並標「未換算」 */
+const unconvUnits = (i, e) => { if (!e || !e.vs) return []; const us = units(i), ur = effUr(i);
+  return Object.entries(e.vs).filter(([u, q]) => q > 0 && u !== us[0] && !(+ur[u] > 0)).map(([u]) => u) };
+const hasUnconv = (i, e) => unconvUnits(i, e).length > 0;
+const isLow = (i, e) => { if (!e || !minOf(i) || isZero(e) || hasUnconv(i, e)) return false; const v = firstVal(i, e); return v != null && v < minOf(i) };
+const needOf = (i, e) => { if (!e || !minOf(i) || hasUnconv(i, e)) return 0; if (isZero(e)) return minOf(i); const v = firstVal(i, e); return v != null && v < minOf(i) ? +(minOf(i) - v).toFixed(2) : 0 };
 /* units actually present in an entry: item units first, then any extra unit picked while counting */
 const entryUnits = (i, e) => { const us = units(i); if (!e || !e.vs) return us; return [...us, ...Object.keys(e.vs).filter(u => !us.includes(u))] };
 const isMulti = (i, e) => !!e && entryUnits(i, e).filter(u => uVal(i, e, u) != null).length > 1;
@@ -625,7 +661,9 @@ function allUnits() { const set = new Set(); items().forEach(i => units(i).forEa
 const S = {
   cfg: null, date: today(), day: null, prev: null, unsub: null,
   cat: null, view: "Count", kp: null, q: null, editing: false, draft: null, imp: null, uploading: null,
-  me: (() => { try { return localStorage.getItem("caixian-inv-me") || "" } catch { return "" } })()
+  me: (() => { try { return localStorage.getItem("caixian-inv-me") || "" } catch { return "" } })(),
+  onlyUn: false, cont: (() => { try { return localStorage.getItem("caixian-inv-cont") !== "0" } catch { return true } })(),
+  unlockDate: null, savedIds: new Set(), lastSave: null, draftUndo: null, histDs: null, histQ: ''
 };
 /* 市場只點設定裡勾「市」的品項 */
 /* 位置：沒標＝只在倉庫；mk＝倉庫和市場都點（數量合計）；mko＝只在市場點 */
@@ -782,13 +820,21 @@ function seedOnion1() {
   stores.wh.saveCfg(cfg).then(() => { window.__on1 = 0; toast("已新增「去皮洋蔥」（袋），在根莖類洋蔥下面", 4000) }).catch(e => { window.__on1 = 0; err(e) });
 }
 function setLoc(l) {
-  LOC = l; try { localStorage.setItem("caixian-inv-loc", l) } catch {}
+  LOC = l; S.savedIds = new Set(); S.lastSave = null; try { localStorage.setItem("caixian-inv-loc", l) } catch {}
   document.body.classList.toggle("loc-mk", l === "mk");
   document.querySelectorAll("#locSw [data-loc]").forEach(b => b.classList.toggle("on", b.dataset.loc === l));
   S.cat = null; openDay(S.date); render();
   toast(`切換到「${LOCS[l].name}」點貨`);
 }
 $("#locSw").onclick = e => { const b = e.target.closest("[data-loc]"); if (b && b.dataset.loc !== LOC) setLoc(b.dataset.loc) };
+$("#histBar").onclick = e => { const b = e.target.closest("[data-hist]"); if (!b) return;
+  if (b.dataset.hist === "unlock") { if (confirm(`確定要編輯${S.date < today() ? "過去" : "未來"}日期 ${dateLabel(S.date)} 的${LOCS[LOC].name}紀錄？改了會影響比對基準和用量計算。`)) { S.unlockDate = S.date; render() } }
+  else if (b.dataset.hist === "lock") { S.unlockDate = null; render() }
+  else { $("#date").value = today(); openDay(today()) } };
+$("#spCont").onclick = () => { S.cont = !S.cont; try { localStorage.setItem("caixian-inv-cont", S.cont ? "1" : "0") } catch {} renderBar(); toast(S.cont ? "連續點貨開：存完自動跳下一項未點" : "連續點貨關：存完回清單") };
+$("#spOnly").onclick = () => { S.onlyUn = !S.onlyUn; render() };
+$("#spNext").onclick = () => { if (guardHist()) return; const nx = nextUncounted(S.kp && S.kp.id);
+  if (nx) openKp(nx.id); else toast(`${LOCS[LOC].name}都點完了 ✓`) };
 document.body.classList.toggle("loc-mk", LOC === "mk");
 try { if (localStorage.getItem("caixian-inv-big")) document.body.classList.add("big") } catch {}
 document.querySelectorAll("#locSw [data-loc]").forEach(b => b.classList.toggle("on", b.dataset.loc === LOC));
@@ -796,7 +842,7 @@ document.querySelectorAll("#locSw [data-loc]").forEach(b => b.classList.toggle("
 function loadH7() { const d = S.date, l = LOC; store.listDays(10).then(ds => { if (S.date !== d || LOC !== l) return; S.h7 = ds.filter(x => x.date < d).sort((a, b) => a.date.localeCompare(b.date)).slice(-7); if (S.kp) renderKp() }).catch(() => {}) }
 function hist7(it) {
   const ds = S.h7 || []; if (!ds.length) return "";
-  return ds.map(x => { const e = x.counts && x.counts[it.id]; const v = !e ? "·" : isOk(e) ? "夠" : isZero(e) ? "缺" : fmt(firstVal(it, e) ?? 0); return `<span title="${x.date}">${v}</span>` }).join("");
+  return ds.map(x => { const e = x.counts && x.counts[it.id]; const v = !e ? "·" : isOk(e) ? "夠" : isZero(e) ? "缺" : hasUnconv(it, e) ? qtyText(it, e) : fmt(firstVal(it, e) ?? 0); return `<span title="${x.date}">${v}</span>` }).join("");
 }
 /* ===== 用量預估：最近點貨＋叫貨到貨 → 每天約用多少、今天預計剩多少、還夠幾天、要叫多少原料 ===== */
 const FL = { d: null, use: {}, exp: {}, last: {}, map: {}, t: 0 };
@@ -819,7 +865,7 @@ async function loadFlow(force) {
           const fx = it.fx && +it.fx[tgt] > 0 ? +it.fx[tgt] : 1; ((arr[tgt] ||= {})[o.date] = ((arr[tgt] || {})[o.date] || 0) + got * fx) }) }) });
     FL.map = map;
     /* 每天的庫存（倉庫＋市場合計） */
-    const stk = {}, put = (ds, both) => ds.forEach(x => Object.entries(x.counts || {}).forEach(([id, e]) => { const it = byId(id); if (!it || isOk(e)) return; const v = firstVal(it, e); if (v == null) return; ((stk[id] ||= {})[x.date] = ((stk[id] || {})[x.date] || 0) + v) }));
+    const stk = {}, put = (ds, both) => ds.forEach(x => Object.entries(x.counts || {}).forEach(([id, e]) => { const it = byId(id); if (!it || isOk(e) || hasUnconv(it, e)) return; const v = firstVal(it, e); if (v == null) return; ((stk[id] ||= {})[x.date] = ((stk[id] || {})[x.date] || 0) + v) }));
     put(wh, true); put(mk.map(x => ({ ...x, counts: Object.fromEntries(Object.entries(x.counts || {}).filter(([id]) => { const it = byId(id); return it && (it.mk || it.mko) })) })), true);
     const use = {}, exp = {}, last = {};
     Object.entries(stk).forEach(([id, byD]) => {
@@ -836,7 +882,7 @@ async function loadFlow(force) {
   } catch (e) { console.warn("flow", e) }
 }
 function openDay(d) {
-  S.date = d; S.day = null; S.prev = null; S.h7 = null; loadH7(); setTimeout(() => loadFlow(true), 300);
+  S.date = d; S.unlockDate = null; S.savedIds = new Set(); S.lastSave = null; S.day = null; S.prev = null; S.h7 = null; loadH7(); setTimeout(() => loadFlow(true), 300);
   if (S.unsub) S.unsub();
   S.unsub = store.watchDay(d, x => { S.day = x; renderSoon() });
   store.prevDay(d).then(p => { if (S.date === d) { S.prev = p; render() } }).catch(err);
@@ -844,6 +890,35 @@ function openDay(d) {
 $("#date").addEventListener("change", e => { if (e.target.value) openDay(e.target.value) });
 let lastToday = today();
 setInterval(() => { const t = today(); if (t !== lastToday) { if (S.date === lastToday) { $("#date").value = t; openDay(t) } lastToday = t } }, 60000);
+
+/* ===== 歷史日期唯讀＋手機點貨速度 ===== */
+const isHistDay = () => S.date !== today();
+const histLocked = () => isHistDay() && S.unlockDate !== S.date;
+function guardHist() { if (!histLocked()) return false; toast(`這是${S.date < today() ? "過去" : "未來"}日期（唯讀），要改先按上方「解鎖編輯」`, 2600); return true }
+function nextUncounted(afterId) {
+  const all = items().filter(isActive), c = counts();
+  const start = afterId ? all.findIndex(i => i.id === afterId) : -1;
+  for (let k = 1; k <= all.length; k++) { const i = all[(start + k) % all.length];
+    if (i.id !== afterId && c[i.id] == null && !S.savedIds.has(i.id)) return i }
+  return null;
+}
+function snapshotSave(it) { const e = counts()[it.id];
+  S.lastSave = { id: it.id, name: it.n, date: S.date, loc: LOC, prev: e ? JSON.parse(JSON.stringify(e)) : null } }
+function undoLastSave() { const L = S.lastSave; if (!L || L.date !== S.date || L.loc !== LOC) return;
+  store.setCount(L.date, L.id, L.prev); S.savedIds.delete(L.id); S.lastSave = null;
+  toast(`已復原「${L.name}」`); if (S.kp) renderKp(); renderSoon() }
+function entryFromPrev(it, pe) { if (!pe || isOk(pe)) return null;
+  const vals = {}; entryUnits(it, pe).forEach(u => { const v = uVal(it, pe, u); if (v != null) vals[u] = v });
+  return Object.keys(vals).length ? buildEntry(it, vals) : null }
+function quickSet(id, kind) {
+  if (needMe() || guardHist()) return;
+  const it = itemById(id); if (!it) return;
+  let entry = null;
+  if (kind === "zero") { const vals = {}; units(it).forEach(u => vals[u] = 0); entry = buildEntry(it, vals) }
+  else { entry = entryFromPrev(it, pcounts()[id]); if (!entry) return toast(`${it.n} 上次沒有數量`) }
+  snapshotSave(it); store.setCount(S.date, it.id, entry); S.savedIds.add(it.id);
+  toast(`${it.n} ${qtyText(it, entry)} ✓`); renderSoon();
+}
 
 /* ================= render ================= */
 var renderQ = 0;
@@ -873,13 +948,22 @@ function renderBar() {
   const s = stats(), dn = S.day && S.day.done;
   $("#barFill").style.width = (s.total ? s.done / s.total * 100 : 0) + "%";
   const off = !navigator.onLine, pend = SYNC.pending;
-  $("#barL").innerHTML = `已點 <b>${s.done}</b> / ${s.total}　${off ? `<span class="offl">離線中${pend ? `・${pend} 筆待上傳` : ""}，恢復網路會自動上傳</span>` : pend ? `<span class="pend">上傳中 ${pend} 筆…</span>` : `<span style="opacity:.7">${MODE_TXT}</span>`}`;
+  $("#barL").innerHTML = `${LOCS[LOC].name}已點 <b>${s.done}</b> / ${s.total} 項　${off ? `<span class="offl">離線中${pend ? `・${pend} 筆待上傳` : ""}，恢復網路會自動上傳</span>` : pend ? `<span class="pend">上傳中 ${pend} 筆…</span>` : `<span style="opacity:.85">${MODE_TXT}${SYNC.last ? `・已同步 ${hm(SYNC.last)}` : ""}</span>`}`;
+  const hb = $("#histBar");
+  if (isHistDay()) { hb.classList.remove("hide");
+    hb.innerHTML = histLocked()
+      ? `<span class="t">🔒 ${S.date < today() ? "歷史" : "未來"}日期 ${dateLabel(S.date)}・唯讀（${LOCS[LOC].name}）</span><button data-hist="unlock">解鎖編輯</button><button data-hist="today">回今天</button>`
+      : `<span class="t">⚠ 正在編輯${S.date < today() ? "歷史" : "未來"}日期 ${dateLabel(S.date)}（${LOCS[LOC].name}）</span><button data-hist="lock">鎖回唯讀</button><button data-hist="today">回今天</button>`;
+  } else hb.classList.add("hide");
+  const sb = $("#speedBar"); sb.classList.toggle("hide", S.view !== "Count" || S.q != null);
+  const bc = $("#spCont"); bc.textContent = `連續點貨 ${S.cont ? "開" : "關"}`; bc.classList.toggle("on", S.cont); bc.setAttribute("aria-pressed", S.cont);
+  const bo = $("#spOnly"); bo.textContent = `只看未點${S.onlyUn ? " ✓" : ""}`; bo.classList.toggle("on", S.onlyUn); bo.setAttribute("aria-pressed", S.onlyUn);
   const who = [...new Set(Object.values(counts()).map(x => x.by).filter(Boolean))];
   const bits = [];
   if (dn) bits.push(`<span class="dn">✓ ${esc(dn.by)} ${hm(dn.t)} 完成</span>`);
   else {
     if (s.req) bits.push(`必點剩 ${s.req}`);
-    if (s.zero) bits.push(`缺貨 ${s.zero}`);
+    if (s.zero) bits.push(`缺貨（庫存0） ${s.zero}`);
     if (s.low) bits.push(`低量 ${s.low}`);
     if (!bits.length) bits.push(who.length ? esc(who.join("、")) + " 點過" : (S.date === today() ? "今天還沒開始" : "這天沒有紀錄"));
   }
@@ -895,13 +979,14 @@ function renderSearch() {
   const hits = items().filter(i => norm(i.n).includes(q)).sort((a, b) => (norm(a.n).startsWith(q) ? 0 : 1) - (norm(b.n).startsWith(q) ? 0 : 1));
   $("#list").innerHTML = hits.length
     ? `<div class="hitc">找到 ${hits.length} 項</div><div class="rows">${hits.map(i => rowHtml(i, c[i.id], p[i.id], true)).join("")}</div>`
-    : `<div class="empty">找不到「${esc(S.q)}」<br><br>不在清單裡的品項，可以到「總覽 → 備註」寫下來或拍照；<br>常用的話到「設定」新增品項</div>`;
+    : `<div class="empty">找不到「${esc(S.q)}」<br><br>不在清單裡的品項，可以到點貨頁左下「備註」寫下來或拍照；<br>常用的話到「設定」新增品項</div>`;
 }
-function openSearch() { S.q = ""; $("#sbar").classList.remove("hide"); $("#tabs").classList.add("hide"); if (S.view !== "Count") setView("Count"); else renderCount(); window.scrollTo(0, 0); $("#sq").value = ""; $("#sq").focus() }
+function openSearch() { S.q = ""; $("#sbar").classList.remove("hide"); $("#tabs").classList.add("hide"); if (S.view !== "Count") setView("Count"); else renderCount(); window.scrollTo(0, 0); $("#sq").value = ""; $("#sqClear").classList.add("hide"); $("#sq").focus() }
 function closeSearch() { S.q = null; $("#sq").blur(); $("#sbar").classList.add("hide"); $("#tabs").classList.remove("hide"); renderCount(); window.scrollTo(0, 0) }
 $("#srchBtn").onclick = () => S.q == null ? openSearch() : closeSearch();
 $("#sqX").onclick = closeSearch;
-$("#sq").oninput = e => { S.q = e.target.value; renderSearch() };
+$("#sq").oninput = e => { S.q = e.target.value; $("#sqClear").classList.toggle("hide", !e.target.value); renderSearch() };
+$("#sqClear").onclick = () => { S.q = ""; $("#sq").value = ""; $("#sqClear").classList.add("hide"); renderSearch(); $("#sq").focus() };
 $("#sq").onkeydown = e => { if (e.key === "Enter") { e.target.blur(); const f = $("#list .row"); if (f && $("#list .row").length === 1) f.click() } };
 function visCats() { return S.cfg.cats.filter(c => LOC === "wh" || itemsOf(c).length) }
 /* 排序模式：S.sortItems 是暫存的新順序，按完成才存 */
@@ -918,9 +1003,10 @@ function renderCount() {
     $("#tabs").innerHTML = ""; document.documentElement.style.setProperty("--catbg", "#F1EAFB");
     const all = items();
     if (!all.length) { $("#list").innerHTML = `<div class="empty">市場還沒有設定要點的品項。<br>到「設定 → 品項管理」，把位置按鈕切成「兩」或「市」。</div>`; return }
-    const its = all.filter(isActive), rest = all.filter(i => !isActive(i)), left = its.filter(i => c[i.id] == null).length;
-    $("#list").innerHTML = `<div class="cat-h" style="--cc:#7B4FC9"><span class="sw"></span><h2>市場</h2><span class="muted">${left ? `剩 ${left} 項` : "都點完了"}</span>${S.sortMode ? `<button class="act sortb on" data-sortdone="1">完成排序</button>` : `${left ? `<button class="act" data-start="1">從未點的開始</button>` : ""}${reqBtn()}<button class="act sortb" data-sort="1">排序</button>`}</div>
+    const its0 = all.filter(isActive), its = S.onlyUn ? its0.filter(i => c[i.id] == null && !S.savedIds.has(i.id)) : its0, rest = S.onlyUn ? [] : all.filter(i => !isActive(i)), left = its0.filter(i => c[i.id] == null).length;
+    $("#list").innerHTML = `<div class="cat-h" style="--cc:#7B4FC9"><span class="sw"></span><h2>市場</h2><span class="muted">${left ? `剩 ${left} 項` : "都點完了"}</span>${S.sortMode ? `<button class="act" data-sortcancel="1">取消排序</button><button class="act sortb on" data-sortdone="1">完成排序</button>` : `${left ? `<button class="act" data-start="1">從未點的開始</button>` : ""}${reqBtn()}<button class="act sortb" data-sort="1">排序</button>`}</div>
       <div class="rows">${its.map(i => S.sortMode ? sortRow(i) : rowHtml(i, c[i.id], p[i.id])).join("")}</div>
+      ${S.onlyUn && !its.length ? `<div class="empty">市場都點完了 ✓</div>` : ""}
       ${rest.length ? `<div class="skip-h">今天不用點 ${rest.length} 項</div><div class="rows">${rest.map(i => rowHtml(i, c[i.id], p[i.id])).join("")}</div>` : ""}`;
     return;
   }
@@ -933,12 +1019,13 @@ function renderCount() {
     return `<button class="tab${cat === S.cat ? " on" : ""}${d === its.length && its.length ? " done" : ""}" style="--cc:${catColor(cat)};--ct:${catTint(cat)}" data-cat="${esc(cat)}"><span class="t">${esc(cat)}${act.length ? `<span class="whoon">${esc(act.join("、"))} 點中</span>` : ""}</span><span class="p">${d}/${its.length}${rq ? `<span class="rq">必${rq}</span>` : ""}${lw ? `<span class="lw">補${lw}</span>` : ""}</span></button>`;
   }).join("");
   const on = $("#tabs .tab.on"); if (on) { const t = $("#tabs"); t.scrollTo({ left: Math.max(0, on.offsetLeft - (t.clientWidth - on.offsetWidth) / 2) }) }
-  const all = itemsOf(S.cat), its = all.filter(isActive), rest = all.filter(i => !isActive(i)), left = its.filter(i => c[i.id] == null).length;
+  const all = itemsOf(S.cat), its0 = all.filter(isActive), its = S.onlyUn ? its0.filter(i => c[i.id] == null && !S.savedIds.has(i.id)) : its0, rest = S.onlyUn ? [] : all.filter(i => !isActive(i)), left = its0.filter(i => c[i.id] == null).length;
   $("#list").innerHTML = `<div class="cat-h" style="--cc:${catColor(S.cat)}"><span class="sw"></span><h2>${esc(S.cat)}</h2>
     <span class="muted">${left ? `剩 ${left} 項` : "這類點完了"}</span>
-    ${S.sortMode ? `<button class="act sortb on" data-sortdone="1">完成排序</button>` : `${left ? `<button class="act" data-start="1">從未點的開始</button>` : ""}${reqBtn()}<button class="act sortb" data-sort="1" title="依倉庫擺放位置排順序">排序</button>`}</div>
+    ${S.sortMode ? `<button class="act" data-sortcancel="1">取消排序</button><button class="act sortb on" data-sortdone="1">完成排序</button>` : `${left ? `<button class="act" data-start="1">從未點的開始</button>` : ""}${reqBtn()}<button class="act sortb" data-sort="1" title="依倉庫擺放位置排順序">排序</button>`}</div>
     ${S.sortMode ? `<p class="muted" style="margin:0 2px 8px">用 ↑ ↓ 照倉庫實際走的路線排，排好按「完成排序」</p>` : ""}
     <div class="rows">${its.map(i => S.sortMode ? sortRow(i) : rowHtml(i, c[i.id], p[i.id])).join("")}</div>
+    ${S.onlyUn && !its.length ? `<div class="empty">這類都點完了 ✓</div>` : ""}
     ${rest.length ? `<div class="skip-h">今天不用點 ${rest.length} 項<span>（要點也可以直接點進去）</span></div><div class="rows">${rest.map(i => rowHtml(i, c[i.id], p[i.id])).join("")}</div>` : ""}`;
 }
 function rowHtml(i, e, pe, showCat) {
@@ -953,12 +1040,16 @@ function rowHtml(i, e, pe, showCat) {
   const nd = e == null && !isDue(i) ? nextDue(i) : null;
   const sub = [units(i).join("/"), LOC === "mk" && i.mk ? "倉庫＋市場合計" : "", freqLabel(freqOf(i)), nd ? `下次 ${dateLabel(nd)}` : "", minOf(i) ? `安全 ${fmt(minOf(i))}` : "", pe ? `上次 ${qtyText(i, pe)}` : "", e && e.by ? e.by : ""].filter(Boolean).join("　");
   const badges = (isReq(i) ? `<span class="bdg rq">必</span>` : "") + (needOf(i, e) > 0 && !isZero(e) ? `<span class="bdg lo">補 ${fmt(needOf(i, e))}</span>` : "");
-  return `<button class="${cls}" data-id="${i.id}"><span class="nm"><b>${esc(i.n)}${badges}</b><span class="s">${showCat ? `<span class="ct" style="--ct:${catTint(i.c)}">${esc(i.c)}</span>` : ""}${esc(sub)}</span></span>${diff}<span class="val${isMulti(i, e) && !isZero(e) ? " multi" : ""}">${val}</span></button>`;
+  const qk = e == null && !histLocked() ? `<span class="qk"><button class="qz" data-quick="zero" data-qid="${i.id}">缺貨</button>${pe && !isOk(pe) ? `<button class="qp" data-quick="prev" data-qid="${i.id}">同上次</button>` : ""}</span>` : "";
+  const uc = hasUnconv(i, e) ? `<span class="unconv">未換算</span>` : "";
+  return `<div class="${cls}" data-id="${i.id}" role="button" tabindex="0"><span class="nm"><b>${esc(i.n)}${badges}${uc}</b><span class="s">${showCat ? `<span class="ct" style="--ct:${catTint(i.c)}">${esc(i.c)}</span>` : ""}${esc(sub)}</span></span>${diff}<span class="val${isMulti(i, e) && !isZero(e) ? " multi" : ""}">${val}</span>${qk}</div>`;
 }
 $("#tabs").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (!b) return; S.cat = b.dataset.cat; renderCount(); window.scrollTo(0, 0) });
 $("#list").addEventListener("click", e => {
   if (e.target.closest("[data-sort]")) { S.sortMode = true; S.sortOrig = S.cfg; S.sortItems = S.cfg.items.slice(); renderCount(); return }
   if (e.target.closest("[data-sortdone]")) { const cfg = { ...S.sortOrig, items: S.sortItems }; S.sortMode = false; stores.wh.saveCfg(cfg).then(() => toast("順序已儲存")).catch(err); return }
+  if (e.target.closest("[data-sortcancel]")) { S.sortMode = false; S.cfg = S.sortOrig; renderCount(); toast("已取消排序，順序沒改"); return }
+  const qb = e.target.closest("[data-quick]"); if (qb) { quickSet(qb.dataset.qid, qb.dataset.quick); return }
   const mv = e.target.closest("[data-mv]"); if (mv && S.sortMode) { sortMove(mv.closest("[data-sid]").dataset.sid, +mv.dataset.mv); return }
   if (S.sortMode && e.target.closest("[data-sid]")) return;
   if (e.target.closest("[data-reqrun]")) { S.reqFromFinish = false; startReqRun(); return }
@@ -969,6 +1060,7 @@ $("#list").addEventListener("click", e => {
 /* ================= keypad ================= */
 function needMe() { if (!S.me) { openPeople(); return true } return false }
 function openKp(id) {
+  if (guardHist()) return;
   if (needMe()) return;
   const it = itemById(id); if (!it) return;
   const e = counts()[id], pe = pcounts()[id], own = units(it);
@@ -1048,7 +1140,10 @@ function renderKp() {
   else if (mn && v0 != null && (k.touched[k.us[0]] || e)) { w.classList.add("ok"); w.textContent = "✓ 在安全量以上" }
   sf.style.borderColor = mn && v0 != null && v0 < mn ? "var(--low)" : "";
   $("#kpGo").classList.toggle("arm", !!(k.arm && bad));
-  $("#kpGo").textContent = k.arm && bad ? "沒錯，確定" : "確定・下一項";
+  $("#kpGo").textContent = k.arm && bad ? "沒錯，確定" : S.cont ? "確定・下一項未點" : "確定";
+  const sm = $("#kpSame"); sm.textContent = pe && !isOk(pe) ? `同上次 ${qtyText(it, pe)}` : "同上次（無）"; sm.disabled = !(pe && !isOk(pe)); sm.style.opacity = sm.disabled ? .45 : "";
+  const ub2 = $("#kpUndo"), L = S.lastSave;
+  if (L && L.id !== it.id && L.date === S.date && L.loc === LOC) { ub2.classList.remove("hide"); ub2.textContent = `↩ 復原上一項「${L.name}」` } else ub2.classList.add("hide");
 }
 function buildEntry(it, vals) {
   const us = units(it), keys = Object.keys(vals);
@@ -1064,7 +1159,7 @@ function commitKp() {
   const vals = {};
   k.us.forEach(u => { const v = k.touched[u] ? kpValue(u) : uVal(it, e, u); if (v != null) vals[u] = v });
   const entry = buildEntry(it, vals);
-  store.setCount(S.date, it.id, entry);
+  snapshotSave(it); store.setCount(S.date, it.id, entry); S.savedIds.add(it.id);
   return true;
 }
 function nextTarget(dir) {
@@ -1074,6 +1169,16 @@ function nextTarget(dir) {
 }
 function step(dir) {
   if (S.q != null) { closeKp(); return } // from search: back to the results
+  if (dir > 0 && S.cont && !S.reqRun) {
+    const nx = nextUncounted(S.kp.id);
+    if (nx) { if (LOC !== "mk" && nx.c !== S.cat) toast("換到 " + nx.c, 1200); openKp(nx.id); return }
+    const miss = reqMissing().filter(i => i.id !== S.kp.id && !S.savedIds.has(i.id));
+    closeKp();
+    if (miss.length) { toast(`還有 ${miss.length} 項必點沒點`); openReqSheet(false); return }
+    if (LOC === "wh") { toast(`${LOCS.wh.name}都點完了 ✓ 切到市場繼續`, 2600); setLoc("mk"); return }
+    toast("全部點完了 ✓ 到總覽按「完成點貨」", 3000); setView("Sum"); return;
+  }
+  if (dir > 0 && !S.cont && !S.reqRun) { closeKp(); return }
   if (S.reqRun && dir > 0) {
     const miss = reqMissing().filter(i => i.id !== S.kp.id);
     if (miss.length) { toast(`必點還剩 ${miss.length} 項`, 1200); openKp(miss[0].id); return }
@@ -1126,8 +1231,16 @@ $("#anFix").onclick = () => { $("#anom").classList.add("hide"); if (S.kp) { S.kp
 $("#anOk").onclick = () => { $("#anom").classList.add("hide"); $("#kpGo").click() };
 $("#kpPrev").onclick = () => step(-1);
 $("#kpOk").onclick = () => { const it = itemById(S.kp.id); if (mustQty(it)) return toast(`${it.n} 一定要點數量`); store.setCount(S.date, it.id, { ok: 1, by: S.me, t: Date.now(), n: it.n, u: it.u, c: it.c }); step(1) };
-$("#kpZero").onclick = () => { const it = itemById(S.kp.id), vals = {}; units(it).forEach(u => vals[u] = 0); store.setCount(S.date, it.id, buildEntry(it, vals)); step(1) };
-$("#kpClear").onclick = () => { store.setCount(S.date, S.kp.id, null); S.kp.us.forEach(u => { S.kp.bufs[u] = ""; S.kp.fresh[u] = true }); S.kp.touched = {}; S.kp.arm = false; renderKp() };
+$("#kpZero").onclick = () => { const it = itemById(S.kp.id), vals = {}; units(it).forEach(u => vals[u] = 0); snapshotSave(it); store.setCount(S.date, it.id, buildEntry(it, vals)); S.savedIds.add(it.id); step(1) };
+$("#kpSame").onclick = () => { const it = itemById(S.kp.id), entry = entryFromPrev(it, pcounts()[it.id]);
+  if (!entry) return toast(`${it.n} 上次沒有數量`);
+  snapshotSave(it); store.setCount(S.date, it.id, entry); S.savedIds.add(it.id); step(1) };
+const kpAdj = d => { const k = S.kp, u = k.u, cur = kpValue(u) ?? 0;
+  k.bufs[u] = fmt(Math.max(0, cur + d)); k.fresh[u] = false; k.touched[u] = true; k.arm = false; renderKp() };
+$("#kpPlus").onclick = () => kpAdj(1);
+$("#kpMinus").onclick = () => kpAdj(-1);
+$("#kpUndo").onclick = undoLastSave;
+$("#kpClear").onclick = () => { snapshotSave(itemById(S.kp.id)); store.setCount(S.date, S.kp.id, null); S.savedIds.delete(S.kp.id); S.kp.us.forEach(u => { S.kp.bufs[u] = ""; S.kp.fresh[u] = true }); S.kp.touched = {}; S.kp.arm = false; renderKp() };
 $("#kpClose").onclick = closeKp;
 document.addEventListener("keydown", e => {
   if (!S.kp) return;
@@ -1149,14 +1262,16 @@ $("#ppList").onclick = e => { const b = e.target.closest("[data-p]"); if (!b) re
 
 /* ================= views ================= */
 function setView(v) {
-  S.view = v; S.editing = false; S.imp = null;
+  if (S.view === "Set" && v !== "Set" && S.editing &&
+      !confirm("設定還沒儲存，離開會保留草稿但不會生效。確定離開？")) return;
+  S.view = v; if (v !== "Set") { /* 保留草稿與 editing 狀態 */ } S.imp = null;
   if (v !== "Count" && S.q != null) { S.q = null; $("#sbar").classList.add("hide"); $("#tabs").classList.remove("hide") }
   if (v !== "Count") document.documentElement.style.removeProperty("--catbg");
   ["Count", "Sum", "Hist", "Set"].forEach(x => $("#v" + x).classList.toggle("hide", x !== v));
   $("#fab").classList.toggle("hide", v !== "Sum"); document.body.classList.toggle("fab-on", v === "Sum");
   $("#noteFab").classList.toggle("hide", v !== "Count");
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
-  window.scrollTo(0, 0); render();
+  window.scrollTo(0, 0); render(); if (v === "Set" && S.editing && S.draft) drawSet();
 }
 $("#nav").onclick = e => { const b = e.target.closest("[data-v]"); if (b) setView(b.dataset.v) };
 /* 總覽的浮動按鈕（電腦在右邊、手機在底部），跟著畫面 */
@@ -1348,15 +1463,21 @@ function sumList(all, c, p, need, zero, drops, miss) {
 function lowCover() {
   if (FL.d !== S.date) return [];
   const c = counts();
-  return items().filter(i => !i.mk && !i.mko && FL.use[i.id] > 0 && c[i.id] && !isOk(c[i.id])).map(i => { const v = firstVal(i, c[i.id]) ?? 0, u = FL.use[i.id], days = v / u;
-    const m = (FL.map[i.id] || [])[0], need = Math.max(0, u * 2 - v), q = m ? Math.ceil(need / m.fx) : null;
-    return { i, v, u, days, m, q } }).filter(x => x.days < 1.5).sort((a, b) => a.days - b.days);
+  return items().filter(i => !i.mk && !i.mko && FL.use[i.id] > 0 && c[i.id] && !isOk(c[i.id])).map(i => {
+    const uc = hasUnconv(i, c[i.id]), v = firstVal(i, c[i.id]), u = FL.use[i.id];
+    if (uc) return { i, v, u, days: null, m: null, q: null, uc: true };
+    const vv = v ?? 0, days = vv / u;
+    const m = (FL.map[i.id] || [])[0], need = Math.max(0, u * 2 - vv), q = m ? Math.ceil(need / m.fx) : null;
+    return { i, v: vv, u, days, m, q } }).filter(x => x.uc ? (x.v == null || x.v / x.u < 1.5) : x.days < 1.5)
+    .sort((a, b) => (a.uc ? 1 : 0) - (b.uc ? 1 : 0) || (a.days ?? 99) - (b.days ?? 99));
 }
 function lowCoverPanel() {
   const L = lowCover(); if (!L.length) return FL.d === S.date ? "" : `<p class="muted" style="margin:6px 4px">用量預估讀取中…</p>`;
-  return `<div class="panel lowc"><h3>快不夠用 <span class="c w">${L.length}</span></h3><p class="muted" style="margin:0 0 8px">依最近點貨和到貨算出的每天用量；加工品會算到原料要叫多少（夠用 2 天）</p>
+  return `<div class="panel lowc"><h3>快不夠用 <span class="c w">${L.length}</span></h3><p class="muted" style="margin:0 0 8px">夠用天數不足 1.5 天的品項（缺貨＝庫存 0，另外算）；加工品會算到原料要叫多少（夠用 2 天）。標「未換算」的是第二單位沒有換算率，不算成 0、也不算要叫量</p>
     <table class="t lc"><tr><th>品項</th><th class="r">庫存</th><th class="r">每天約用</th><th class="r">夠</th><th>要叫</th></tr>
-    ${L.map(x => `<tr data-go="${x.i.id}"><td>${esc(x.i.n)}</td><td class="r">${fmt(Math.round(x.v * 10) / 10)}${esc(units(x.i)[0])}</td><td class="r">${fmt(Math.round(x.u * 10) / 10)}</td><td class="r"><b class="${x.days < .7 ? "w" : ""}">${x.days < .1 ? "不夠" : fmt(Math.round(x.days * 10) / 10) + "天"}</b></td><td>${x.m ? `${esc(x.m.n)}${x.m.spec ? " " + esc(x.m.spec) : ""} <b>${fmt(x.q)}${esc(x.m.u)}</b>${x.m.n !== x.i.n ? `<small>（原料）</small>` : ""}` : `<span class="muted">沒連叫貨</span>`}</td></tr>`).join("")}</table></div>`;
+    ${L.map(x => x.uc
+      ? `<tr data-go="${x.i.id}"><td>${esc(x.i.n)}</td><td class="r">${esc(qtyText(x.i, counts()[x.i.id]))} <span class="unconv">未換算</span></td><td class="r">${fmt(Math.round(x.u * 10) / 10)}</td><td class="r">—</td><td><span class="muted">先確認換算率</span></td></tr>`
+      : `<tr data-go="${x.i.id}"><td>${esc(x.i.n)}</td><td class="r">${fmt(Math.round(x.v * 10) / 10)}${esc(units(x.i)[0])}</td><td class="r">${fmt(Math.round(x.u * 10) / 10)}</td><td class="r"><b class="${x.days < .7 ? "w" : ""}">${x.days < .1 ? "不夠" : fmt(Math.round(x.days * 10) / 10) + "天"}</b></td><td>${x.m ? `${esc(x.m.n)}${x.m.spec ? " " + esc(x.m.spec) : ""} <b>${fmt(x.q)}${esc(x.m.u)}</b>${x.m.n !== x.i.n ? `<small>（原料）</small>` : ""}` : `<span class="muted">沒連叫貨</span>`}</td></tr>`).join("")}</table></div>`;
 }
 function renderSumInner() {
   const c = counts(), p = pcounts(), all = items(), s = stats(), dn = S.day && S.day.done;
@@ -1430,11 +1551,13 @@ function openDoneSheet(dn) {
 function closeDone() { $("#doneSheet").classList.remove("show"); $("#scrim").classList.remove("show") }
 $("#doneClose").onclick = closeDone; $("#doneNo").onclick = closeDone;
 function finish() {
+  if (guardHist()) return;
   if (needMe()) return;
   const rq = reqMissing();
   if (rq.length) { openReqSheet(true); return }
-  const left = items().filter(i => isDue(i) && counts()[i.id] == null).length;
-  if (left && !confirm(`還有 ${left} 項沒點（都不是必點），確定完成？`)) return;
+  const left = items().filter(i => isDue(i) && counts()[i.id] == null && !S.savedIds.has(i.id)).length;
+  const zeroN = items().filter(i => isZero(counts()[i.id])).length;
+  if (!confirm(`${LOCS[LOC].name} ${dateLabel(S.date)} 完成點貨？\n必點：都點完了 ✓\n還沒點：${left} 項${left ? "（都不是必點）" : ""}\n缺貨（庫存0）：${zeroN} 項\n完成後在總覽可以「取消完成」復原。`)) return;
   const dn = { by: S.me, t: Date.now(), left };
   store.setDone(S.date, dn);
   openDoneSheet(dn);
@@ -1446,7 +1569,7 @@ function summaryText() {
   const L = [`【採鮮點貨・${LOCS[LOC].name} ${dateLabel(S.date)}】`, `${who ? "清點：" + who : ""}${dn ? `　${hm(dn.t)} 完成` : ""}`];
   const z = items().filter(i => isZero(c[i.id])); if (z.length) L.push("", `⚠ 缺貨（${z.length}）：${z.map(i => i.n).join("、")}`);
   const nd = items().filter(i => !isZero(c[i.id]) && needOf(i, c[i.id]) > 0); if (nd.length) L.push("", `📦 低於安全量（${nd.length}）：${nd.map(i => `${i.n} 補${fmt(needOf(i, c[i.id]))}${units(i)[0]}`).join("、")}`);
-  const lc = lowCover().filter(x => !isZero(c[x.i.id])); if (lc.length) L.push("", `⏳ 快不夠用：${lc.map(x => `${x.i.n} 約${fmt(Math.round(x.days * 10) / 10)}天${x.m ? `→叫${x.m.n}${x.m.spec ? x.m.spec : ""} ${fmt(x.q)}${x.m.u}` : ""}`).join("、")}`);
+  const lc = lowCover().filter(x => !x.uc && !isZero(c[x.i.id])); if (lc.length) L.push("", `⏳ 快不夠用：${lc.map(x => `${x.i.n} 約${fmt(Math.round(x.days * 10) / 10)}天${x.m ? `→叫${x.m.n}${x.m.spec ? x.m.spec : ""} ${fmt(x.q)}${x.m.u}` : ""}`).join("、")}`);
   const rq = reqMissing(); if (rq.length) L.push("", `❗必點沒點：${rq.map(i => i.n).join("、")}`);
   const m = items().filter(i => isDue(i) && c[i.id] == null && !isReq(i)).length; if (m) L.push("", `未點 ${m} 項`);
   if (!z.length && !nd.length && !lc.length && !rq.length) L.push("", "✓ 沒有缺貨，庫存都在安全量以上");
@@ -1497,23 +1620,40 @@ function exportDay() {
 }
 
 /* ---------- history ---------- */
+function dueOn(i, d, cs) { const f = freqOf(i); if (!f) return true;
+  if (f[0] === "w") return f.slice(1).includes(String(wdOf(addDay(d, 1))));
+  if (f[0] === "d") return f.slice(1).includes(String(wdOf(d)));
+  return !!(cs && cs[i.id] != null) }  /* 隔天點：那天有點才算進分母 */
+function drawHistList() {
+  const ds = S.histDs || [], q = norm(S.histQ || "");
+  const rows = ds.map(d => { const cs = d.counts || {}, n = Object.keys(cs).length,
+      total = items().filter(i => dueOn(i, d.date, cs) || cs[i.id] != null).length,
+      z = Object.values(cs).filter(isZero).length,
+      who = [...new Set(Object.values(cs).map(x => x.by).filter(Boolean))].join("、"),
+      pn = Object.keys(d.photos || {}).length;
+    return { d, n, total, z, who, pn } })
+    .filter(x => !q || norm(x.d.date + dateLabel(x.d.date) + x.who).includes(q));
+  if (!rows.length) { $("#hl").innerHTML = `<p class="muted">${q ? "找不到符合的紀錄" : "還沒有任何紀錄。回到「點貨」開始第一次清點。"}</p>`; return }
+  const months = [...new Set(rows.map(x => x.d.date.slice(0, 7)))];
+  $("#hl").innerHTML = months.map((m, mi) => `<details class="hist-m" ${mi === 0 || q ? "open" : ""}>
+    <summary>${+m.slice(0, 4)} 年 ${+m.slice(5)} 月（${rows.filter(x => x.d.date.startsWith(m)).length} 天）</summary>
+    ${rows.filter(x => x.d.date.startsWith(m)).map(x => `<button class="hist" data-d="${x.d.date}"><span class="d">${dateLabel(x.d.date)}</span><span class="w">${x.d.done ? `<span class="ck">✓</span> ` : ""}${esc(x.who || "—")}${x.z ? `　缺貨 ${x.z}` : ""}${x.pn ? `　📷${x.pn}` : ""}</span><span class="n">已點 ${x.n}/${x.total}</span></button>`).join("")}
+    </details>`).join("");
+  $("#hl").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { $("#date").value = b.dataset.d; openDay(b.dataset.d); setView("Count") });
+}
 async function renderHist() {
   $("#vHist").innerHTML = `<div class="panel"><h3>紙本點貨表</h3>
     <p class="muted" style="margin:0 0 10px">依目前品項清單產生 A4 橫式空白表。★ 是必點，「≥數字」是安全庫存。</p>
     <div class="grid2"><button class="btn pri" id="pPrint">列印 / 存 PDF</button><button class="btn" id="pXls">下載 Excel</button></div></div>
-  <div class="panel"><h3>最近紀錄</h3><div id="hl"><p class="muted">載入中…</p></div></div>
+  <div class="panel"><h3>最近紀錄（${LOCS[LOC].name}）</h3>
+    <input type="search" class="in" id="hQ" placeholder="搜尋日期或點貨人，例如 12/14、土豆" value="${esc(S.histQ || "")}" style="margin-bottom:8px">
+    <div id="hl"><p class="muted">載入中…</p></div></div>
   <div class="panel"><h3>匯出多天對照表</h3><p class="muted" style="margin:0 0 10px">品項 × 日期，一次看每樣貨的庫存變化</p>
     <div class="grid2"><select class="in" id="hN"><option value="7">最近 7 次</option><option value="14">最近 14 次</option><option value="31" selected>最近 31 次</option><option value="90">最近 90 次</option></select>
     <button class="btn pri" id="hX">匯出 Excel</button></div></div>`;
   $("#hX").onclick = exportRange; $("#pPrint").onclick = () => printSheet(false); $("#pXls").onclick = paperXls;
-  try {
-    const ds = await store.listDays(60), total = items().length;
-    $("#hl").innerHTML = ds.length ? ds.map(d => { const cs = d.counts || {}, n = Object.keys(cs).length, z = Object.values(cs).filter(isZero).length;
-      const who = [...new Set(Object.values(cs).map(x => x.by).filter(Boolean))].join("、"), pn = Object.keys(d.photos || {}).length;
-      return `<button class="hist" data-d="${d.date}"><span class="d">${dateLabel(d.date)}</span><span class="w">${d.done ? `<span class="ck">✓</span> ` : ""}${esc(who || "—")}${z ? `　缺 ${z}` : ""}${pn ? `　📷${pn}` : ""}</span><span class="n">${n}/${total}</span></button>` }).join("")
-      : `<p class="muted">還沒有任何紀錄。回到「點貨」開始第一次清點。</p>`;
-    $("#hl").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { $("#date").value = b.dataset.d; openDay(b.dataset.d); setView("Count") });
-  } catch (e) { err(e) }
+  $("#hQ").oninput = e => { S.histQ = e.target.value; drawHistList() };
+  try { S.histDs = await store.listDays(60); drawHistList() } catch (e) { err(e) }
 }
 async function exportRange() {
   const ds = (await store.listDays(+$("#hN").value)).sort((a, b) => a.date.localeCompare(b.date));
@@ -1726,8 +1866,10 @@ function renderNoteSheet() {
     ${S.day && S.day.noteBy ? `<p class="muted" style="margin:6px 0 0">最後編輯：${esc(S.day.noteBy)}</p>` : ""}
     <div class="phs">${photoList().map(([id, m]) => `<button class="ph" data-ph="${id}"><img src="${m.th}" alt="備註照片"><span>${esc(m.by || "")} ${hm(m.t)}</span></button>`).join("")}${S.uploading ? `<div class="ph up">上傳中 ${S.uploading}…</div>` : ""}</div>
     <button class="btn pri" id="phAdd" style="margin-top:10px">📷 拍照 / 上傳手寫單</button>`;
-  let nt; $("#note").oninput = e => { clearTimeout(nt); const v = e.target.value; nt = setTimeout(() => store.setNote(S.date, v, S.me || ""), 700) };
-  $("#phAdd").onclick = () => { if (needMe()) return; $("#phIn").value = ""; $("#phIn").click() };
+  let nt; $("#note").oninput = e => { clearTimeout(nt); const v = e.target.value;
+    nt = setTimeout(() => { Promise.resolve(store.setNote(S.date, v, S.me || "")).then(() => toast(navigator.onLine ? "備註已儲存 ✓" : "離線中，備註先存手機、連上自動上傳")) }, 700) };
+  if (histLocked()) { $("#note").disabled = true; $("#note").placeholder = "歷史日期唯讀，解鎖後才能改備註" }
+  $("#phAdd").onclick = () => { if (guardHist()) return; if (needMe()) return; $("#phIn").value = ""; $("#phIn").click() };
   $("#noteBody").querySelectorAll("[data-ph]").forEach(b => b.onclick = () => openViewer(b.dataset.ph));
   if (keep) { const t = $("#note"); t.value = keep.v; t.focus(); t.setSelectionRange(keep.a, keep.b) }
 }
@@ -1812,7 +1954,7 @@ vi.addEventListener("pointerup", zUp); vi.addEventListener("pointercancel", zUp)
 vi.addEventListener("wheel", e => { if (!ZV.img) return; e.preventDefault(); zTo(ZV.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY) }, { passive: false });
 $("#vZin").onclick = () => { const b = vi.getBoundingClientRect(); zTo(ZV.s * 1.5, b.left + b.width / 2, b.top + b.height / 2) };
 $("#vZout").onclick = () => { const b = vi.getBoundingClientRect(); zTo(ZV.s / 1.5, b.left + b.width / 2, b.top + b.height / 2) };
-$("#vDel").onclick = async () => { if (!vCur || !confirm("刪除這張照片？")) return; const { d, id } = vCur; closeViewer(); try { await store.delPhoto(d, id); toast("照片已刪除") } catch (e) { err(e) } };
+$("#vDel").onclick = async () => { if (!vCur || guardHist() || !confirm("刪除這張照片？")) return; const { d, id } = vCur; closeViewer(); try { await store.delPhoto(d, id); toast("照片已刪除") } catch (e) { err(e) } };
 
 /* ---------- settings ---------- */
 function renderSet() { S.draft = JSON.parse(JSON.stringify(S.cfg)); S.draft._cat = S.draft._cat || S.cat; drawSet() }
@@ -1820,17 +1962,17 @@ function drawSet() {
   const dr = S.draft; if (!dr.cats.includes(dr._cat)) dr._cat = dr.cats[0];
   const cat = dr._cat, sq = norm(S.setQ || ""), its = sq ? dr.items.filter(i => norm(i.n).includes(sq)) : dr.items.filter(i => i.c === cat);
   $("#vSet").innerHTML = `
-  <div class="panel"><h3>清點人員</h3>
+  <details class="panel"><summary>清點人員</summary>
     <input class="in" id="sP" value="${esc(dr.people.join("、"))}" placeholder="用頓號分隔">
-    <p class="muted" style="margin:6px 0 0">這台手機目前是：<b>${esc(S.me || "未選")}</b></p></div>
+    <p class="muted" style="margin:6px 0 0">這台手機目前是：<b>${esc(S.me || "未選")}</b></p></details>
 
-  <div class="panel"><h3>顯示</h3><label class="bigsw"><input type="checkbox" id="bigMode" ${document.body.classList.contains("big") ? "checked" : ""}> <span><b>大字模式</b><small>字和按鈕都放大，這台手機才會變</small></span></label></div>
-  <div class="panel"><h3>照片用量</h3><div id="usage"></div></div>
+  <details class="panel"><summary>顯示</summary><label class="bigsw"><input type="checkbox" id="bigMode" ${document.body.classList.contains("big") ? "checked" : ""}> <span><b>大字模式</b><small>字和按鈕都放大，這台手機才會變</small></span></label></details>
+  <details class="panel"><summary>照片用量</summary><div id="usage"></div></details>
 
-  <div class="panel"><h3>用 Excel 批次修改品項</h3>
+  <details class="panel"><summary>用 Excel 批次修改品項</summary>
     <p class="muted" style="margin:0 0 10px">下載目前的品項表 → 在電腦上改（分類、品名、單位、安全量、必點、點貨頻率）→ 上傳回來，確認差異後套用。同一品項有多種單位就寫「箱/斤」。</p>
     <div class="grid2"><button class="btn" id="xDown">下載品項表</button><button class="btn pri" id="xUp">上傳品項表</button></div>
-    <div id="impBox"></div></div>
+    <div id="impBox"></div></details>
 
   <div class="panel"><h3>品項管理</h3>
     <div class="mk-bulk"><span>位置按鈕：<b>倉</b>只在倉庫點｜<b>兩</b>倉庫和市場都點，是同一個品項，叫貨時數量合計｜<b>市</b>只在市場點，倉庫清單不顯示。這類市場要點 <b>${dr.items.filter(i => i.c === cat && (i.mk || i.mko)).length}</b> 項</span><button class="btn sm" id="mkAll">這類全部市場點</button><button class="btn sm" id="mkNone">這類市場都不點</button></div>
@@ -1859,23 +2001,31 @@ function drawSet() {
     <p class="muted" style="margin:8px 0 0">多單位用「/」分開，例如「箱/斤」；安全量以第一個單位計算。</p>
   </div>
 
-  <div class="panel"><h3>安全庫存自動建議</h3>
+  <details class="panel"><summary>安全庫存自動建議</summary>
     <p class="muted" style="margin:0 0 10px">依最近 30 次紀錄，取每項平常庫存（中位數）的一半。只填還沒設定的品項。</p>
-    <button class="btn" id="sAuto">自動填入建議值</button></div>
+    <button class="btn" id="sAuto">自動填入建議值</button></details>
 
-  <div class="grid2"><button class="btn" id="sR">復原</button><button class="btn pri" id="sS">儲存設定</button></div>
+  ${S.editing ? `<div class="set-dirty"><span>⚠ 設定還沒儲存，離開這頁會先問你</span>${S.draftUndo ? `<button id="sUndoStep">↩ 復原上一步</button>` : ""}</div>` : ""}
+  <div class="grid2"><button class="btn" id="sR">復原</button><button class="btn pri" id="sS">儲存設定${S.editing ? "（未儲存）" : ""}</button></div>
 
   <div class="panel"><h3>連線狀態</h3>
     <p class="muted" style="margin:0">${store.mode === "fb" ? "已連上 Firebase，所有手機即時同步。" : "目前是本機模式，資料只存在這台裝置。要多人同步，請在程式碼最上方填入 Firebase 設定。"}</p>
-    <button class="btn warn" id="sDef" style="margin-top:10px">品項還原成原始清單</button></div>`;
+    </div><div class="panel danger"><h3>危險區</h3><p class="muted" style="margin:0 0 10px">還原會把品項清單換回原始版本（人員名單不變、紀錄不受影響），所有手機都會同步。按下去會先確認。</p><button class="btn warn" id="sDef">品項還原成原始清單</button></div>`;
   if (S.imp) drawImp();
   renderUsage();
   $("#bigMode").onchange = e => { document.body.classList.toggle("big", e.target.checked); try { localStorage.setItem("caixian-inv-big", e.target.checked ? "1" : "") } catch {} };
-  const dirty = () => { S.editing = true };
+  const dirty = () => { S.editing = true; const b = $("#sS"); if (b) b.textContent = "儲存設定（未儲存）" };
+  const snapDraft = () => { S.draftUndo = JSON.stringify(dr) };
+  if ($("#sUndoStep")) $("#sUndoStep").onclick = () => { if (!S.draftUndo) return;
+    S.draft = JSON.parse(S.draftUndo); S.draftUndo = null; S.editing = true; drawSet(); toast("已復原上一步（還沒儲存）") };
   $("#sC").onchange = e => { dr._cat = e.target.value; drawSet() };
   $("#sQ").oninput = e => { S.setQ = e.target.value; const p = e.target.selectionStart; drawSet(); const n = $("#sQ"); n.focus(); try { n.setSelectionRange(p, p) } catch {} };
-  $("#mkAll").onclick = () => { dr.items.filter(i => i.c === dr._cat && !i.mko).forEach(i => { i.mk = 1 }); dirty(); drawSet() };
-  $("#mkNone").onclick = () => { dr.items.filter(i => i.c === dr._cat).forEach(i => { delete i.mk; delete i.mko }); dirty(); drawSet() };
+  $("#mkAll").onclick = () => { const t = dr.items.filter(i => i.c === dr._cat && !i.mko && !i.mk);
+    if (!confirm(`把「${dr._cat}」${t.length} 項全部改成市場也點？（還沒儲存，可復原上一步）`)) return;
+    snapDraft(); dr.items.filter(i => i.c === dr._cat && !i.mko).forEach(i => { i.mk = 1 }); S.editing = true; drawSet() };
+  $("#mkNone").onclick = () => { const t = dr.items.filter(i => i.c === dr._cat && (i.mk || i.mko));
+    if (!confirm(`把「${dr._cat}」${t.length} 項全部改成市場不點？（還沒儲存，可復原上一步）`)) return;
+    snapDraft(); dr.items.filter(i => i.c === dr._cat).forEach(i => { delete i.mk; delete i.mko }); S.editing = true; drawSet() };
   $("#sP").oninput = e => { dr.people = e.target.value.split(/[、,，\s]+/).map(s => s.trim()).filter(Boolean); dirty() };
   $("#sI").oninput = $("#sI").onchange = e => {
     const r = e.target.closest("[data-id]"), f = e.target.dataset.f; if (!r || !f) return;
@@ -1901,7 +2051,7 @@ function drawSet() {
     else if (b.dataset.a === "rqm") { if (it.rm) delete it.rm; else it.rm = 1 }
     else if (b.dataset.a === "mk") { if (it.mko) { delete it.mko } else if (it.mk) { delete it.mk; it.mko = 1 } else it.mk = 1 }
     else if (b.dataset.a === "fq") { dr._fq = dr._fq === id ? null : id }
-    else if (b.dataset.a === "del") { if (!confirm(`刪除「${it.n}」？過去的紀錄會保留。`)) return; arr.splice(idx, 1) }
+    else if (b.dataset.a === "del") { if (!confirm(`刪除「${it.n}」？過去的紀錄會保留。（還沒儲存，可復原上一步）`)) return; snapDraft(); arr.splice(idx, 1) }
     else if (b.dataset.a === "up") { let k = idx - 1; while (k >= 0 && arr[k].c !== it.c) k--; if (k >= 0) [arr[idx], arr[k]] = [arr[k], arr[idx]] }
     drawSet();
   };
@@ -1912,10 +2062,10 @@ function drawSet() {
     if (LOC === "mk") ni.mko = 1;   /* 在市場頁新增的品項，預設只在市場點，倉庫不顯示 */
     dr.items.splice(at + 1, 0, ni); dirty(); drawSet();
   };
-  $("#sAuto").onclick = autoSuggest;
-  $("#sR").onclick = () => { S.editing = false; S.imp = null; renderSet() };
+  $("#sAuto").onclick = () => { if (confirm("依最近 30 次紀錄自動填入安全量建議？只填還沒設定的品項。（還沒儲存，可復原上一步）")) { snapDraft(); autoSuggest() } };
+  $("#sR").onclick = () => { if (S.editing && !confirm("放棄還沒儲存的設定修改？")) return; S.editing = false; S.draftUndo = null; S.imp = null; renderSet() };
   $("#sS").onclick = () => saveDraft("設定已儲存");
-  $("#sDef").onclick = async () => { if (!confirm("把品項清單還原成原始版本？（人員名單不變，紀錄不受影響）")) return;
+  $("#sDef").onclick = async () => { if (!confirm("⚠ 危險：把品項清單還原成原始版本？\n目前的品項設定（單位、安全量、必點、市場）會被換掉，所有手機同步。人員名單不變、紀錄不受影響。\n確定還原？")) return;
     const c = JSON.parse(JSON.stringify(DEFAULT_CFG)); c.people = S.cfg.people; c.mkSeed1 = 1; c.mkSeed2 = 1; c.mkSeed3 = 1; c.frz1 = 1; c.mkSeed4 = 1; c.mkSeed5 = 1; c.mkSeed6 = 1; await store.saveCfg(c).catch(err); S.editing = false; renderSet(); toast("已還原") };
   $("#xDown").onclick = downloadItems;
   $("#xUp").onclick = () => { $("#xlIn").value = ""; $("#xlIn").click() };
@@ -1926,13 +2076,13 @@ async function saveDraft(msg) {
   const cats = dr.cats.filter(c => dr.items.some(i => i.c === c));
   const c = { cats: cats.length ? cats : dr.cats, items: dr.items.filter(i => i.n).map(({ id, n, u, c, m, r, rm, f, mk, mko, mu, ur }) => { const o = { id, n, u: u || "", c }; if (ur && typeof ur === "object") { const us = String(u || "").split("/"), k = Object.fromEntries(Object.entries(ur).filter(([x, v]) => us.includes(x) && +v > 0)); if (Object.keys(k).length) o.ur = k } if (m > 0) o.m = m; if (r) o.r = 1; if (rm && (mk || mko)) o.rm = 1; if (f) o.f = f; if (mko) o.mko = 1; else if (mk) o.mk = 1; if (mu && String(u || "").split("/").includes(mu)) o.mu = mu; return o }), people: dr.people.length ? dr.people : ["土豆"] };
   if (S.cfg.mkSeed1) c.mkSeed1 = 1; if (S.cfg.mkSeed2) c.mkSeed2 = 1; if (S.cfg.mkSeed3) c.mkSeed3 = 1; if (S.cfg.frz1) c.frz1 = 1; if (S.cfg.mkSeed4) c.mkSeed4 = 1; if (S.cfg.mkSeed5) c.mkSeed5 = 1; if (S.cfg.mkSeed6) c.mkSeed6 = 1;   /* 一次性設定的紀錄要保留，免得重跑 */
-  try { await store.saveCfg(c); S.editing = false; S.imp = null; toast(msg) } catch (e) { err(e) }
+  try { await store.saveCfg(c); S.editing = false; S.draftUndo = null; S.imp = null; toast(msg); if (S.view === "Set") drawSet() } catch (e) { err(e) }
 }
 async function autoSuggest() {
   const ds = await store.listDays(30); if (ds.length < 3) return toast("紀錄少於 3 次，先累積幾天再用");
   let n = 0;
   S.draft.items.forEach(i => { if (minOf(i)) return;
-    const vs = ds.map(d => firstVal(i, (d.counts || {})[i.id])).filter(v => v != null && v > 0).sort((a, b) => a - b);
+    const vs = ds.map(d => { const e = (d.counts || {})[i.id]; return hasUnconv(i, e) ? null : firstVal(i, e) }).filter(v => v != null && v > 0).sort((a, b) => a - b);
     if (vs.length < 3) return;
     const med = vs.length % 2 ? vs[(vs.length - 1) / 2] : (vs[vs.length / 2 - 1] + vs[vs.length / 2]) / 2;
     i.m = Math.max(.5, Math.ceil(med * .5 * 2) / 2); n++ });
