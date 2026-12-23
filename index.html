@@ -532,7 +532,11 @@ if (USE_FB) {
   const shared = {
     mode: "fb",
     watchCfg: cb => F.onSnapshot(F.doc(db, "config", "inventory"), s => cb(s.exists() ? s.data() : null), err),
-    saveCfg: c => F.setDoc(F.doc(db, "config", "inventory"), c)
+    /* 存設定：prepCfgSave 附 _meta（時間/誰/來源）與 order（品項順序）；有給 base（改之前的設定）就用交易＋欄位級合併，只套用這次改的欄位，不整包覆寫 */
+    saveCfg: (c, base) => { const out = prepCfgSave(c), ref = F.doc(db, "config", "inventory");
+      if (!base) return F.setDoc(ref, out);
+      return F.runTransaction(db, async tx => { const x = await tx.get(ref), cur = x.exists() ? x.data() : null; tx.set(ref, cur ? mergeCfg3(base, out, cur) : out) })
+        .catch(e => { if (/unavailable|offline|network/i.test((e && (e.code || e.message)) || "")) return F.setDoc(ref, out); throw e }) }
   };
   const mk = Lc => {
     const dref = d => F.doc(db, Lc.col, d);
@@ -564,7 +568,7 @@ if (USE_FB) {
   const rd = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } };
   const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { toast("手機空間不足") } };
   const Lcfg = [];
-  const shared = { mode: "local", watchCfg: cb => { Lcfg.push(cb); cb(rd(KC)); return () => {} }, saveCfg: async c => { wr(KC, c); Lcfg.forEach(f => f(c)) } };
+  const shared = { mode: "local", watchCfg: cb => { Lcfg.push(cb); cb(rd(KC)); return () => {} }, saveCfg: async (c, base) => { const out = prepCfgSave(c), cur = rd(KC), fin = base && cur ? mergeCfg3(base, out, cur) : out; wr(KC, fin); Lcfg.forEach(f => f(fin)) } };
   const mk = Lc => {
     const K = Lc.key, Ld = {};
     const days = () => rd(K) || {};
@@ -609,6 +613,36 @@ let tt; function toast(m, ms = 2000) { const t = $("#toast"); t.textContent = m;
 
 /* item units: "箱/斤" → ["箱","斤"] */
 const units = i => { const a = String(i.u || "").split(/[\/、,，|]/).map(s => s.trim()).filter(Boolean); return a.length ? a : [""] };
+/* 單位正規化（存檔時）：去空白、全形轉半形（NFKC）、分隔符統一「/」。只統一格式，不猜同義詞——「斤」≠「公斤」、kg 與 KG 不自動合併，疑似同義只在規格健檢提示 */
+const normUnitStr = u => String(u || "").normalize("NFKC").split(/[\/、,，|]/).map(s => s.trim()).filter(Boolean).join("/");
+/* 設定欄位級三方合併（移植叫貨 merge3）：base＝改之前、mine＝改之後、theirs＝雲端最新；只有我改過的地方用我的，其他保留雲端，避免多人同時改設定整包互蓋 */
+function jeqC(a, b) { return JSON.stringify(a) === JSON.stringify(b) }
+function isObjC(v) { return v && typeof v === "object" && !Array.isArray(v) }
+function idArrC(v) { return Array.isArray(v) && v.length > 0 && v.every(o => isObjC(o) && o.id != null) }
+function mergeCfg3(base, mine, theirs) {
+  if (jeqC(base, mine)) return theirs;
+  if (jeqC(base, theirs) || (theirs === undefined && base === undefined)) return mine;
+  if (isObjC(mine) && isObjC(theirs) && isObjC(base)) { const r = {};
+    new Set([...Object.keys(mine), ...Object.keys(theirs), ...Object.keys(base)]).forEach(k => { const v = mergeCfg3(base[k], mine[k], theirs[k]); if (v !== undefined) r[k] = v }); return r }
+  if (Array.isArray(mine) && Array.isArray(theirs) && Array.isArray(base) && (idArrC(mine) || idArrC(theirs)) && [mine, theirs, base].every(a => !a.length || idArrC(a))) {
+    const B = new Map(base.map(o => [o.id, o])), M = new Map(mine.map(o => [o.id, o])), T = new Map(theirs.map(o => [o.id, o])), out = [];
+    mine.forEach(o => { if (B.has(o.id) && !T.has(o.id) && jeqC(B.get(o.id), o)) return; out.push(B.has(o.id) && T.has(o.id) ? mergeCfg3(B.get(o.id), o, T.get(o.id)) : o) });
+    theirs.forEach((o, i) => { if (M.has(o.id) || B.has(o.id)) return; let prev = -1; for (let j = i - 1; j >= 0 && prev < 0; j--) prev = out.findIndex(z => z.id === theirs[j].id); out.splice(prev < 0 && i > 0 ? out.length : prev + 1, 0, o) });
+    return out }
+  return mine;
+}
+/* 存檔前處理：附 _meta（時間/誰/來源；_note 是呼叫端給的說明，存進 _meta.note 後刪掉）、order 由品項陣列順序產生（順序與品項欄位分開存的落地欄位） */
+function prepCfgSave(c) { const out = { ...c }; const note = out._note || ""; delete out._note;
+  let by = ""; try { by = localStorage.getItem("caixian-inv-me") || "" } catch {}
+  out._meta = { at: Date.now(), by, src: "inventory", note };
+  if (Array.isArray(out.items)) out.order = out.items.map(i => i.id);
+  return out }
+/* 一次性種子旗標清單：存檔時一律保留，避免旗標遺失讓種子重跑 */
+const SEED_FLAGS = ["mkSeed1", "mkSeed2", "mkSeed3", "frz1", "mkSeed4", "mkSeed5", "mkSeed6", "mkSeed7", "onion1", "knownUr1"];
+/* 把來源 cfg 有、新物件沒有的欄位（種子旗標、種子紀錄等）補回去，避免存檔時遺失 */
+const preserveCfgKeys = (from, to) => { if (from) Object.keys(from).forEach(k => { if (!(k in to)) to[k] = from[k] }); return to };
+/* 種子改了規格要留紀錄：時間、哪個種子、改了什麼（設定頁看得到） */
+const pushSeedLog = (cfg, seed, note) => { cfg._note = `種子 ${seed}：${note}`; cfg._seedLog = [...(Array.isArray(cfg._seedLog) ? cfg._seedLog : []).slice(-19), { at: Date.now(), seed, note }] };
 /* 安全量是「倉庫＋市場」合計的標準，所以在市場頁不比較安全量 */
 const minOf = i => (LOC === "mk" ? 0 : (+i.m > 0 ? +i.m : 0));
 /* 必點分開記：倉庫看 r，市場看 rm（市場必點的，倉庫不一定必點） */
@@ -619,9 +653,15 @@ const isZero = e => !!e && (e.vs ? Object.values(e.vs).length > 0 && Object.valu
 /* 第一個單位的數量；其他單位有設換算（ur，例如 地瓜葉捆：1捆＝9小把）就一起折算進來，例如 2捆 4小把 ＝ 2.44捆 */
 /* 叫貨用整件（例如 蒟蒻結 1件＝12包）：點貨也可以直接點「件」，自動換成包數。換算從叫貨的單位規格總表來 */
 function ordUnits(i) { const r = {}, us = units(i); (FL.map[i.id] || []).forEach(m => { const u = String(m.u || "").trim(); if (!u || us.includes(u) || !(m.fx > 1) || /^(kg|KG|Kg|公斤|斤|台斤)$/.test(u) || r[u]) return; r[u] = 1 / m.fx }); return r }
-/* 使用者 2026-12-15 提供的換算比例（品項設定 ur 有填時以設定為準）：芹菜 1籃＝4捆、地瓜葉 1捆＝9把、山茼蒿 1籃＝4捆。ur 值＝第二單位數／第一單位數，折算時以數量除以此值。 */
-const KNOWN_UR = { "芹菜|捆/籃": { "籃": 0.25 }, "地瓜葉|捆/把": { "把": 9 }, "山茼蒿|捆/籃": { "籃": 0.25 } };
-const effUr = i => ({ ...ordUnits(i), ...(KNOWN_UR[i.n + "|" + units(i).join("/")] || {}), ...(i.ur || {}) });
+/* 使用者 2026-12-15 提供的換算比例（品項設定 ur 有填時以設定為準）：芹菜 1籃＝4捆、地瓜葉 1捆＝9把、山茼蒿 1籃＝4捆。ur 值＝第二單位數／第一單位數，折算時以數量除以此值。
+   2026-12-24 改版：改以品項 id 對照（不再用「品名＋單位字串」，改名或改單位順序不會失效）；一次性遷移 seedKnownUr1 會把這三項寫進品項 ur，之後以品項 ur 為唯一真相，本表只作過渡保險，叫貨端 iFirst 用同一份對照 */
+const KNOWN_UR_ID = { i049: { "籃": 0.25 }, i052: { "把": 9 }, i064: { "籃": 0.25 } };
+const effUr = i => ({ ...ordUnits(i), ...(KNOWN_UR_ID[i.id] || {}), ...(i.ur || {}) });
+/* 一次性遷移核心（純函式，可測試）：把三項內建換算寫進品項 ur；只補缺的 key、不覆蓋既有 ur、不改單位字串 u */
+function applyKnownUr(list) { const changed = [];
+  (list || []).forEach(i => { const want = KNOWN_UR_ID[i.id]; if (!want) return;
+    Object.entries(want).forEach(([u, r]) => { if (!(i.ur && +i.ur[u] > 0)) { i.ur = { ...(i.ur || {}), [u]: r }; changed.push(`${i.n}：ur.${u}＝${r}`) } }) });
+  return changed }
 const ordUnitHint = i => Object.entries(ordUnits(i)).map(([u, r]) => `1${u}＝${fmt(Math.round(1 / r * 100) / 100)}${units(i)[0]}`).join("、");
 const firstVal = (i, e) => {
   const us = units(i), ur = effUr(i); let v = uVal(i, e, us[0]);
@@ -713,7 +753,7 @@ $("#date").value = S.date;
 
 store.watchCfg(c => {
   if (!c || !c.items || !c.items.length) { S.cfg = JSON.parse(JSON.stringify(DEFAULT_CFG)); if (store.mode === "fb") store.saveCfg(S.cfg).catch(err) }
-  else { S.cfg = c; setTimeout(() => loadFlow(), 500); if (!c.mkSeed1) seedMarket1(); else if (!c.mkSeed2) seedMarket2(); else if (!c.mkSeed3) seedMarket3(); else if (!c.frz1) seedFrozen1(); else if (!c.mkSeed4) seedMarket4(); else if (!c.mkSeed5) seedMarket5(); else if (!c.mkSeed6) seedMarket6(); else if (!c.mkSeed7) seedMarket7(); else if (!c.onion1) seedOnion1() }
+  else { S.cfg = c; if (Array.isArray(c.order) && c.order.length) { const pos = new Map(c.order.map((id, k) => [id, k])); c.items = c.items.slice().sort((a, b) => (pos.has(a.id) ? pos.get(a.id) : 1e9) - (pos.has(b.id) ? pos.get(b.id) : 1e9)) } setTimeout(() => loadFlow(), 500); if (!c.mkSeed1) seedMarket1(); else if (!c.mkSeed2) seedMarket2(); else if (!c.mkSeed3) seedMarket3(); else if (!c.frz1) seedFrozen1(); else if (!c.mkSeed4) seedMarket4(); else if (!c.mkSeed5) seedMarket5(); else if (!c.mkSeed6) seedMarket6(); else if (!c.mkSeed7) seedMarket7(); else if (!c.onion1) seedOnion1(); else if (!c.knownUr1) seedKnownUr1() }
   if (!S.cfg.people || !S.cfg.people.length) S.cfg.people = DEFAULT_CFG.people.slice();
   if (!S.cat || !S.cfg.cats.includes(S.cat)) S.cat = S.cfg.cats[0];
   renderWho(); render();
@@ -739,20 +779,21 @@ function seedMarket1() {
     cfg.items.splice(last >= 0 ? last + 1 : cfg.items.length, 0, it);
   });
   cfg.mkSeed1 = 1; cfg.mkSeed2 = 1; cfg.mkSeed3 = 1; cfg.mkSeed6 = 1;
+  pushSeedLog(cfg, "seedMarket1", "新增市場品項、調整既有品項單位與市場預設單位");
   stores.wh.saveCfg(cfg).then(() => toast("已新增市場品項 " + MK_SEED1.length + " 項", 3000)).catch(err);
 }
 /* 一次性：上一版新增的市場品項（id 是 m 開頭）改成「只在市場」，倉庫清單不會多出來 */
 function seedMarket2() {
   const cfg = JSON.parse(JSON.stringify(S.cfg));
   cfg.items.forEach(i => { if (/^m[0-9a-z]+\d+$/.test(i.id) && i.mk) { delete i.mk; i.mko = 1 } });
-  cfg.mkSeed2 = 1; stores.wh.saveCfg(cfg).catch(err);
+  cfg.mkSeed2 = 1; pushSeedLog(cfg, "seedMarket2", "市場新增品項改為只在市場點"); stores.wh.saveCfg(cfg).catch(err);
 }
 setInterval(() => { if (S.view === "Count" && !S.kp && S.cfg) renderCount() }, 30000);   /* 讓「點中」標記會自己消失 */
 /* 一次性：統整在倉庫點——「只在市場」的品項改成「倉庫＋市場」，倉庫清單也看得到 */
 function seedMarket3() {
   const cfg = JSON.parse(JSON.stringify(S.cfg));
   cfg.items.forEach(i => { if (i.mko) { delete i.mko; i.mk = 1 } });
-  cfg.mkSeed3 = 1; stores.wh.saveCfg(cfg).catch(err);
+  cfg.mkSeed3 = 1; pushSeedLog(cfg, "seedMarket3", "只在市場的品項改為倉庫＋市場都點"); stores.wh.saveCfg(cfg).catch(err);
 }
 /* 一次性：新增「冷凍類」（每週二、五點）和品項、單位；已有的冷凍品移過來。不記數量 */
 function seedFrozen1() {
@@ -776,26 +817,27 @@ function seedFrozen1() {
     if (q != null) counts.push([it, q]);
   });
   cfg.frz1 = 1;
+  pushSeedLog(cfg, "seedFrozen1", "新增冷凍類品項、既有冷凍品移分類並覆寫單位");
   stores.wh.saveCfg(cfg).then(() => { window.__frzBusy = 0; toast(`已新增冷凍類 ${L.length} 項（每週二、五點）`, 3500) }).catch(e => { window.__frzBusy = 0; err(e) });
 }
 /* 一次性：之前在市場設的必點（星號）改成「市場必點」，倉庫不再跟著必點 */
 function seedMarket4() {
   const cfg = JSON.parse(JSON.stringify(S.cfg));
   cfg.items.forEach(i => { if ((i.mk || i.mko) && i.r) { i.rm = 1; delete i.r } });
-  cfg.mkSeed4 = 1; stores.wh.saveCfg(cfg).catch(err);
+  cfg.mkSeed4 = 1; pushSeedLog(cfg, "seedMarket4", "市場品項的必點改成市場必點"); stores.wh.saveCfg(cfg).catch(err);
 }
 /* 一次性：娃娃菜、大辣、小辣、修清玉米，倉庫也要必點（市場必點照舊） */
 function seedMarket5() {
   const cfg = JSON.parse(JSON.stringify(S.cfg)), names = ["娃娃菜", "大辣", "小辣", "修清玉米"];
   cfg.items.forEach(i => { if (names.includes(i.n)) i.r = 1 });
-  cfg.mkSeed5 = 1; stores.wh.saveCfg(cfg).catch(err);
+  cfg.mkSeed5 = 1; pushSeedLog(cfg, "seedMarket5", "娃娃菜/大辣/小辣/修清玉米設為倉庫必點"); stores.wh.saveCfg(cfg).catch(err);
 }
 /* 一次性：市場才有的品項改回「只在市場」，倉庫清單不顯示；跟倉庫相同的（娃娃菜、大辣、小辣、修清玉米）維持「倉庫＋市場」聯通 */
 function seedMarket6() {
   const only = ["龍鬚菜", "生菱角", "花生", "麻竹筍", "包好菱角", "撥好菱角", "秋葵包好", "花生包好", "去殼茭白筍", "泰國小青", "泰國削青", "美國大筍", "紅蔥仁", "大香菇", "金針2.5kg", "杏C600g", "杏B600g"];
   const cfg = JSON.parse(JSON.stringify(S.cfg));
   cfg.items.forEach(i => { if (only.includes(i.n) && /^m/.test(String(i.id)) && (i.mk || i.mko)) { delete i.mk; i.mko = 1 } });
-  cfg.mkSeed6 = 1; stores.wh.saveCfg(cfg).catch(err);
+  cfg.mkSeed6 = 1; pushSeedLog(cfg, "seedMarket6", "市場專屬品項改回只在市場點"); stores.wh.saveCfg(cfg).catch(err);
 }
 /* 一次性：市場的「金針2.5kg」就是倉庫的「金針A」——合併成一個品項，倉庫＋市場都點（1箱＝8袋，市場預設點袋）；
    最近幾天市場點的金針2.5kg 數量搬到金針A（袋） */
@@ -803,6 +845,7 @@ function seedMarket7() {
   if (window.__mk7) return; window.__mk7 = 1;
   const cfg = JSON.parse(JSON.stringify(S.cfg)), a = cfg.items.find(i => i.n === "金針A"), m = cfg.items.find(i => i.n === "金針2.5kg");
   cfg.mkSeed7 = 1;
+  pushSeedLog(cfg, "seedMarket7", "金針2.5kg 併入金針A（單位加「袋」、ur 袋＝8、市場預設單位改袋）");
   if (a && m) {
     const us = String(a.u || "箱").split("/").filter(Boolean); if (!us.includes("袋")) us.push("袋");
     a.u = us.join("/"); a.ur = { ...(a.ur || {}), "袋": 8 }; a.mk = 1; delete a.mko; a.mu = "袋"; if (m.rm) a.rm = 1;
@@ -816,8 +859,18 @@ function seedMarket7() {
 function seedOnion1() {
   if (window.__on1) return; window.__on1 = 1;
   const cfg = JSON.parse(JSON.stringify(S.cfg)); cfg.onion1 = 1;
+  pushSeedLog(cfg, "seedOnion1", "新增「去皮洋蔥」（袋）");
   if (!cfg.items.some(i => i.n === "去皮洋蔥")) { const k = cfg.items.findIndex(i => i.n === "洋蔥"); cfg.items.splice(k >= 0 ? k + 1 : cfg.items.length, 0, { id: "L068", n: "去皮洋蔥", u: "袋", c: "根莖類" }) }
   stores.wh.saveCfg(cfg).then(() => { window.__on1 = 0; toast("已新增「去皮洋蔥」（袋），在根莖類洋蔥下面", 4000) }).catch(e => { window.__on1 = 0; err(e) });
+}
+/* 一次性：把內建換算（芹菜/地瓜葉/山茼蒿，照 KNOWN_UR_ID）寫進品項 ur，讓品項 ur 成為唯一真相、叫貨端算得一樣。
+   旗標 knownUr1 只跑一次；只補缺的 key、不覆蓋既有 ur、不改單位字串；寫入前用的是 watchCfg 剛收到的最新快照 S.cfg */
+function seedKnownUr1() {
+  if (window.__kuBusy) return; window.__kuBusy = 1;
+  const cfg = JSON.parse(JSON.stringify(S.cfg)); cfg.knownUr1 = 1;
+  const changed = applyKnownUr(cfg.items);
+  pushSeedLog(cfg, "knownUr1", changed.length ? `內建換算寫入品項 ur：${changed.join("、")}` : "內建換算已都在品項 ur，無需寫入");
+  stores.wh.saveCfg(cfg).then(() => { window.__kuBusy = 0; if (changed.length) toast("已把芹菜／地瓜葉／山茼蒿的換算寫入品項設定，叫貨會跟著一致", 3500) }).catch(e => { window.__kuBusy = 0; err(e) });
 }
 function setLoc(l) {
   LOC = l; S.savedIds = new Set(); S.lastSave = null; try { localStorage.setItem("caixian-inv-loc", l) } catch {}
@@ -845,12 +898,15 @@ function hist7(it) {
   return ds.map(x => { const e = x.counts && x.counts[it.id]; const v = !e ? "·" : isOk(e) ? "夠" : isZero(e) ? "缺" : hasUnconv(it, e) ? qtyText(it, e) : fmt(firstVal(it, e) ?? 0); return `<span title="${x.date}">${v}</span>` }).join("");
 }
 /* ===== 用量預估：最近點貨＋叫貨到貨 → 每天約用多少、今天預計剩多少、還夠幾天、要叫多少原料 ===== */
-const FL = { d: null, use: {}, exp: {}, last: {}, map: {}, t: 0 };
+const FL = { d: null, use: {}, exp: {}, last: {}, map: {}, t: 0, failed: false };
+/* 點貨面板要不要等叫貨資料：有叫貨連線、今天的 FL 還沒載入完、也還沒失敗——載入中先等，不要先開少單位的面板 */
+const kpFlPending = () => !!(stores.ord && FL.d !== S.date && !FL.failed);
 const ordSpecOf = k => { k = String(k || ""); const i = k.lastIndexOf("·"); return i >= 0 ? k.slice(0, i) : k };
 async function loadFlow(force) {
   if (!stores.ord || !S.cfg) return; const d = S.date;
   if (!force && FL.d === d && Date.now() - FL.t < 5 * 60e3) return;
   const a = addDay(d, -15);
+  FL.failed = false;
   try {
     const [oc, ords, wh, mk] = await Promise.all([stores.ord.cfg(), stores.ord.orders(a, d), stores.wh.listRange(a, d), stores.mk.listRange(a, d)]);
     if (S.date !== d) return;
@@ -879,7 +935,7 @@ async function loadFlow(force) {
     });
     Object.assign(FL, { d, use, exp, last, map, t: Date.now() });
     if (S.view === "Sum") renderSum(); if (S.kp) renderKp();
-  } catch (e) { console.warn("flow", e) }
+  } catch (e) { FL.failed = true; console.warn("flow", e) }
 }
 function openDay(d) {
   S.date = d; S.unlockDate = null; S.savedIds = new Set(); S.lastSave = null; S.day = null; S.prev = null; S.h7 = null; loadH7(); setTimeout(() => loadFlow(true), 300);
@@ -1047,7 +1103,7 @@ function rowHtml(i, e, pe, showCat) {
 $("#tabs").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (!b) return; S.cat = b.dataset.cat; renderCount(); window.scrollTo(0, 0) });
 $("#list").addEventListener("click", e => {
   if (e.target.closest("[data-sort]")) { S.sortMode = true; S.sortOrig = S.cfg; S.sortItems = S.cfg.items.slice(); renderCount(); return }
-  if (e.target.closest("[data-sortdone]")) { const cfg = { ...S.sortOrig, items: S.sortItems }; S.sortMode = false; stores.wh.saveCfg(cfg).then(() => toast("順序已儲存")).catch(err); return }
+  if (e.target.closest("[data-sortdone]")) { const cfg = { ...S.sortOrig, items: S.sortItems, _note: "清單排序" }; S.sortMode = false; stores.wh.saveCfg(cfg, S.sortOrig).then(() => toast("順序已儲存")).catch(err); return }
   if (e.target.closest("[data-sortcancel]")) { S.sortMode = false; S.cfg = S.sortOrig; renderCount(); toast("已取消排序，順序沒改"); return }
   const qb = e.target.closest("[data-quick]"); if (qb) { quickSet(qb.dataset.qid, qb.dataset.quick); return }
   const mv = e.target.closest("[data-mv]"); if (mv && S.sortMode) { sortMove(mv.closest("[data-sid]").dataset.sid, +mv.dataset.mv); return }
@@ -1062,6 +1118,9 @@ function needMe() { if (!S.me) { openPeople(); return true } return false }
 function openKp(id) {
   if (guardHist()) return;
   if (needMe()) return;
+  /* 叫貨資料（FL）還沒載入完先等它好再開面板——不然整件單位會忽多忽少，看起來像規格亂跑；等超過 2.5 秒就照開，不卡人 */
+  if (kpFlPending()) { const now = Date.now(); if (!S._kpWait) { S._kpWait = now; toast("叫貨資料載入中，馬上就好…", 1200) } if (now - S._kpWait < 2500) { setTimeout(() => openKp(id), 160); return } }
+  S._kpWait = 0;
   const it = itemById(id); if (!it) return;
   const e = counts()[id], pe = pcounts()[id], own = units(it);
   const main = [...new Set([...own, ...Object.keys(effUr(it)), ...entryUnits(it, e), ...entryUnits(it, pe)])].filter(u => own.includes(u) || effUr(it)[u] > 0 || uVal(it, e, u) != null || uVal(it, pe, u) != null);
@@ -1957,7 +2016,28 @@ $("#vZout").onclick = () => { const b = vi.getBoundingClientRect(); zTo(ZV.s / 1
 $("#vDel").onclick = async () => { if (!vCur || guardHist() || !confirm("刪除這張照片？")) return; const { d, id } = vCur; closeViewer(); try { await store.delPhoto(d, id); toast("照片已刪除") } catch (e) { err(e) } };
 
 /* ---------- settings ---------- */
-function renderSet() { S.draft = JSON.parse(JSON.stringify(S.cfg)); S.draft._cat = S.draft._cat || S.cat; drawSet() }
+/* 規格健檢：把規格問題先列出來，不自動改（同義詞只提示，逐項人工確認）。
+   倉/市無換算的判準：品項有市場預設單位 mu、mu 不是第一單位、又沒有 ur 可折算——合計時市場那份會漏算 */
+function specHealth(list) {
+  const noUr = [], dupUnit = [], sameName = [], whMk = [];
+  const syn = u => { const x = String(u).normalize("NFKC").toLowerCase(); return x === "kg" ? "公斤" : x };
+  (list || []).forEach(i => { const us = units(i); if (us.length > 1) { const ur = effUr(i); const miss = us.slice(1).filter(u => !(+ur[u] > 0)); if (miss.length) noUr.push({ i, miss }) }
+    if ((i.mk || i.mko) && i.mu && i.mu !== us[0] && !(+effUr(i)[i.mu] > 0)) whMk.push(i) });
+  const spell = {}; (list || []).forEach(i => units(i).forEach(u => { const g = syn(u); (spell[g] = spell[g] || new Set()).add(u) }));
+  Object.entries(spell).forEach(([g, s]) => { if (s.size > 1) dupUnit.push({ g, forms: [...s] }) });
+  const byN = {}; (list || []).forEach(i => { (byN[i.n] = byN[i.n] || []).push(i) });
+  Object.entries(byN).forEach(([n, l]) => { if (l.length > 1) sameName.push({ n, l }) });
+  return { noUr, dupUnit, sameName, whMk, total: noUr.length + dupUnit.length + sameName.length + whMk.length };
+}
+function specHealthHtml(list) { const h = specHealth(list); if (!h.total) return `<p class="muted" style="margin:0">沒有發現規格問題 ✓</p>`;
+  const row = (txt, i) => `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0"><span>${txt}</span>${i ? `<button class="btn sm" data-hfix="${esc(i.n)}">去修</button>` : ""}</div>`;
+  return [
+    h.noUr.length ? `<p style="margin:4px 0"><b>多單位沒換算</b>（第二單位不會折算進庫存，叫貨會少算）：</p>` + h.noUr.map(x => row(`${esc(x.i.n)}（${esc(x.i.u)}）：缺 ${x.miss.map(esc).join("、")} 的換算`, x.i)).join("") : "",
+    h.dupUnit.length ? `<p style="margin:8px 0 4px"><b>單位寫法疑似重複</b>（可能是同一個單位的不同寫法，只提示、不自動改）：</p>` + h.dupUnit.map(x => row(`${x.forms.map(esc).join("／")} 看起來像同一個單位`, null)).join("") : "",
+    h.sameName.length ? `<p style="margin:8px 0 4px"><b>同名品項</b>（照品名比對的功能可能對錯）：</p>` + h.sameName.map(x => row(`${esc(x.n)} × ${x.l.length}（${x.l.map(i => esc(i.c) + "・" + esc(i.u)).join("、")}）`, x.l[0])).join("") : "",
+    h.whMk.length ? `<p style="margin:8px 0 4px"><b>市場單位和倉庫不同又沒換算</b>（合計會漏算市場那份）：</p>` + h.whMk.map(i => row(`${esc(i.n)}：倉庫 ${esc(units(i)[0])}／市場 ${esc(i.mu)}`, i)).join("") : ""
+  ].join("") }
+function renderSet() { S.draft = JSON.parse(JSON.stringify(S.cfg)); S.draftBase = JSON.parse(JSON.stringify(S.cfg)); S.draft._cat = S.draft._cat || S.cat; drawSet() }
 function drawSet() {
   const dr = S.draft; if (!dr.cats.includes(dr._cat)) dr._cat = dr.cats[0];
   const cat = dr._cat, sq = norm(S.setQ || ""), its = sq ? dr.items.filter(i => norm(i.n).includes(sq)) : dr.items.filter(i => i.c === cat);
@@ -2001,6 +2081,9 @@ function drawSet() {
     <p class="muted" style="margin:8px 0 0">多單位用「/」分開，例如「箱/斤」；安全量以第一個單位計算。</p>
   </div>
 
+  <details class="panel"><summary>規格健檢${specHealth(dr.items).total ? `（${specHealth(dr.items).total} 項要檢查）` : "（都正常 ✓）"}</summary>
+    <div id="specHealth">${specHealthHtml(dr.items)}</div></details>
+
   <details class="panel"><summary>安全庫存自動建議</summary>
     <p class="muted" style="margin:0 0 10px">依最近 30 次紀錄，取每項平常庫存（中位數）的一半。只填還沒設定的品項。</p>
     <button class="btn" id="sAuto">自動填入建議值</button></details>
@@ -2010,9 +2093,14 @@ function drawSet() {
 
   <div class="panel"><h3>連線狀態</h3>
     <p class="muted" style="margin:0">${store.mode === "fb" ? "已連上 Firebase，所有手機即時同步。" : "目前是本機模式，資料只存在這台裝置。要多人同步，請在程式碼最上方填入 Firebase 設定。"}</p>
+    <p class="muted" style="margin:6px 0 0">最後修改：${S.cfg._meta ? `${new Date(S.cfg._meta.at).toLocaleString("zh-TW")}／${esc(S.cfg._meta.by || "未署名")}／${esc(S.cfg._meta.note || S.cfg._meta.src || "")}` : "尚無紀錄（新版上線後開始記錄）"}</p>
+    ${(S.cfg._seedLog || []).length ? `<p class="muted" style="margin:6px 0 0">自動修正紀錄：${(S.cfg._seedLog || []).slice(-3).map(x => `${new Date(x.at).toLocaleDateString("zh-TW")} ${esc(x.seed)}：${esc(x.note)}`).join("；")}</p>` : ""}
+    <div id="renBk"></div>
     </div><div class="panel danger"><h3>危險區</h3><p class="muted" style="margin:0 0 10px">還原會把品項清單換回原始版本（人員名單不變、紀錄不受影響），所有手機都會同步。按下去會先確認。</p><button class="btn warn" id="sDef">品項還原成原始清單</button></div>`;
   if (S.imp) drawImp();
   renderUsage();
+  document.querySelectorAll("#vSet [data-hfix]").forEach(b => b.onclick = () => { S.setQ = b.dataset.hfix; drawSet(); const q = $("#sQ"); if (q) q.scrollIntoView({ block: "center" }) });
+  { const bk = $("#renBk"); if (bk) { let has = false; try { has = !!localStorage.getItem("caixian-inv-rename-backup") } catch {} bk.innerHTML = has ? `<button class="btn sm" id="renRestore" style="margin-top:8px">↩ 復原上次「改單位搬紀錄」</button>` : ""; const rb = $("#renRestore"); if (rb) rb.onclick = () => restoreRenameBackup().catch(err) } }
   $("#bigMode").onchange = e => { document.body.classList.toggle("big", e.target.checked); try { localStorage.setItem("caixian-inv-big", e.target.checked ? "1" : "") } catch {} };
   const dirty = () => { S.editing = true; const b = $("#sS"); if (b) b.textContent = "儲存設定（未儲存）" };
   const snapDraft = () => { S.draftUndo = JSON.stringify(dr) };
@@ -2058,7 +2146,7 @@ function drawSet() {
   $("#aAdd").onclick = () => {
     const n = $("#aN").value.trim(); if (!n) return toast("先輸入品名");
     let at = -1; dr.items.forEach((x, k) => { if (x.c === cat) at = k });
-    const ni = { id: newId(dr.items), n, u: $("#aU").value.trim(), c: cat }, m = parseFloat($("#aM").value); if (m > 0) ni.m = m;
+    const ni = { id: newId(dr.items), n, u: normUnitStr($("#aU").value), c: cat }, m = parseFloat($("#aM").value); if (m > 0) ni.m = m;
     if (LOC === "mk") ni.mko = 1;   /* 在市場頁新增的品項，預設只在市場點，倉庫不顯示 */
     dr.items.splice(at + 1, 0, ni); dirty(); drawSet();
   };
@@ -2066,17 +2154,73 @@ function drawSet() {
   $("#sR").onclick = () => { if (S.editing && !confirm("放棄還沒儲存的設定修改？")) return; S.editing = false; S.draftUndo = null; S.imp = null; renderSet() };
   $("#sS").onclick = () => saveDraft("設定已儲存");
   $("#sDef").onclick = async () => { if (!confirm("⚠ 危險：把品項清單還原成原始版本？\n目前的品項設定（單位、安全量、必點、市場）會被換掉，所有手機同步。人員名單不變、紀錄不受影響。\n確定還原？")) return;
-    const c = JSON.parse(JSON.stringify(DEFAULT_CFG)); c.people = S.cfg.people; c.mkSeed1 = 1; c.mkSeed2 = 1; c.mkSeed3 = 1; c.frz1 = 1; c.mkSeed4 = 1; c.mkSeed5 = 1; c.mkSeed6 = 1; await store.saveCfg(c).catch(err); S.editing = false; renderSet(); toast("已還原") };
+    const c = JSON.parse(JSON.stringify(DEFAULT_CFG)); c.people = S.cfg.people; SEED_FLAGS.forEach(f => { c[f] = 1 }); c._note = "品項還原成原始清單"; await store.saveCfg(c).catch(err); S.editing = false; renderSet(); toast("已還原") };
   $("#xDown").onclick = downloadItems;
   $("#xUp").onclick = () => { $("#xlIn").value = ""; $("#xlIn").click() };
 }
 function newId(arr) { const max = arr.reduce((m, i) => Math.max(m, +String(i.id).slice(1) || 0), 0); return "i" + String(max + 1).padStart(3, "0") }
+/* 改單位/改品名防呆：比對舊設定與新設定，回傳差異與「一對一改名」的單位對照（舊→新）。純函式，可測試 */
+function planSpecChanges(oldCfg, newCfg) {
+  if (!oldCfg || !oldCfg.items) return null;
+  const oldById = new Map(oldCfg.items.map(i => [i.id, i])), renames = [], unitChgs = [], map = {};
+  newCfg.items.forEach(ni => { const oi = oldById.get(ni.id); if (!oi) return;
+    if (oi.n !== ni.n) renames.push({ id: ni.id, from: oi.n, to: ni.n });
+    const ou = units(oi), nu = units(ni);
+    if (ou.join("/") !== nu.join("/")) { const pairs = ou.length === nu.length ? ou.map((u, k) => [u, nu[k]]).filter(([a, b]) => a !== b) : null;
+      unitChgs.push({ id: ni.id, n: ni.n, from: ou.join("/"), to: nu.join("/"), pairs });
+      if (pairs) pairs.forEach(([a, b]) => { map[a] = b }) } });
+  if (!renames.length && !unitChgs.length) return null;
+  const ambiguous = unitChgs.some(x => !x.pairs);
+  return { renames, unitChgs, map, ambiguous, moveMap: !ambiguous && Object.keys(map).length ? { map, ids: unitChgs.map(x => x.id) } : null };
+}
+function confirmSpecChanges(g) {
+  const lines = [];
+  g.renames.forEach(r => lines.push(`品名：${r.from} → ${r.to}`));
+  g.unitChgs.forEach(x => lines.push(`單位：${x.n}「${x.from}」→「${x.to}」`));
+  if (!confirm(`這次儲存有改到品名/單位：\n${lines.join("\n")}\n\n注意：以前點貨記的數字是照舊單位存的，不會自動換算。確定要儲存嗎？`)) return { ok: false };
+  let move = null;
+  if (g.moveMap) move = confirm(`其中 ${Object.entries(g.moveMap.map).map(([a, b]) => `${a}→${b}`).join("、")} 是一對一改名。\n要把最近 60 天紀錄裡的舊單位一起改成新單位嗎？（會先備份到這台手機，之後可在設定頁復原）\n\n確定＝一起搬；取消＝只存設定、舊紀錄不動。`) ? g.moveMap : null;
+  return { ok: true, move };
+}
+/* 把一筆紀錄的單位 key 照對照表改名（純函式，可測試） */
+function remapEntryUnits(e, map) {
+  if (!e) return e; const out = { ...e };
+  if (e.vs) { const vs = {}; Object.entries(e.vs).forEach(([u, v]) => { vs[map[u] || u] = v }); out.vs = vs }
+  if (e.u) out.u = String(e.u).split(/[\/、,，|]/).map(s => map[s.trim()] || s.trim()).filter(Boolean).join("/");
+  return out;
+}
+/* 改單位一對一改名時，把最近 60 天（倉庫＋市場）受影響品項的紀錄單位一起搬；搬之前先備份到本機 */
+async function moveEntryUnits(move) {
+  const backup = { at: Date.now(), map: move.map, days: [] };
+  for (const st of [stores.wh, stores.mk]) {
+    const ds = await st.listDays(60);
+    for (const d of ds) { const ch = {};
+      move.ids.forEach(id => { const e = (d.counts || {})[id]; if (e) { ch[id] = e; const ne = remapEntryUnits(e, move.map); if (JSON.stringify(ne) !== JSON.stringify(e)) st.setCount(d.date, id, ne) } });
+      if (Object.keys(ch).length) backup.days.push({ loc: st === stores.wh ? "wh" : "mk", date: d.date, counts: ch }) }
+  }
+  try { localStorage.setItem("caixian-inv-rename-backup", JSON.stringify(backup)) } catch {}
+  toast("舊紀錄的單位已一起改名（有備份，可在設定頁復原）", 3000);
+}
+async function restoreRenameBackup() {
+  let bk = null; try { bk = JSON.parse(localStorage.getItem("caixian-inv-rename-backup") || "null") } catch {}
+  if (!bk || !bk.days || !bk.days.length) return toast("沒有可復原的備份");
+  if (!confirm(`把 ${bk.days.length} 天份的紀錄復原成改名之前？（單位對照：${Object.entries(bk.map || {}).map(([a, b]) => `${a}→${b}`).join("、")}）`)) return;
+  for (const d of bk.days) { const st = d.loc === "mk" ? stores.mk : stores.wh; for (const [id, e] of Object.entries(d.counts)) await st.setCount(d.date, id, e) }
+  try { localStorage.removeItem("caixian-inv-rename-backup") } catch {}
+  toast("已復原改名之前的紀錄");
+}
 async function saveDraft(msg) {
   const dr = S.draft;
   const cats = dr.cats.filter(c => dr.items.some(i => i.c === c));
-  const c = { cats: cats.length ? cats : dr.cats, items: dr.items.filter(i => i.n).map(({ id, n, u, c, m, r, rm, f, mk, mko, mu, ur }) => { const o = { id, n, u: u || "", c }; if (ur && typeof ur === "object") { const us = String(u || "").split("/"), k = Object.fromEntries(Object.entries(ur).filter(([x, v]) => us.includes(x) && +v > 0)); if (Object.keys(k).length) o.ur = k } if (m > 0) o.m = m; if (r) o.r = 1; if (rm && (mk || mko)) o.rm = 1; if (f) o.f = f; if (mko) o.mko = 1; else if (mk) o.mk = 1; if (mu && String(u || "").split("/").includes(mu)) o.mu = mu; return o }), people: dr.people.length ? dr.people : ["土豆"] };
-  if (S.cfg.mkSeed1) c.mkSeed1 = 1; if (S.cfg.mkSeed2) c.mkSeed2 = 1; if (S.cfg.mkSeed3) c.mkSeed3 = 1; if (S.cfg.frz1) c.frz1 = 1; if (S.cfg.mkSeed4) c.mkSeed4 = 1; if (S.cfg.mkSeed5) c.mkSeed5 = 1; if (S.cfg.mkSeed6) c.mkSeed6 = 1;   /* 一次性設定的紀錄要保留，免得重跑 */
-  try { await store.saveCfg(c); S.editing = false; S.draftUndo = null; S.imp = null; toast(msg); if (S.view === "Set") drawSet() } catch (e) { err(e) }
+  const c = { cats: cats.length ? cats : dr.cats, items: dr.items.filter(i => i.n).map(({ id, n, u, c, m, r, rm, f, mk, mko, mu, ur }) => { const nu = normUnitStr(u), o = { id, n, u: nu, c }; if (ur && typeof ur === "object") { const us = nu ? nu.split("/") : [], k = Object.fromEntries(Object.entries(ur).filter(([x, v]) => us.includes(x) && +v > 0)); if (Object.keys(k).length) o.ur = k } if (m > 0) o.m = m; if (r) o.r = 1; if (rm && (mk || mko)) o.rm = 1; if (f) o.f = f; if (mko) o.mko = 1; else if (mk) o.mk = 1; if (mu && nu.split("/").includes(mu)) o.mu = mu; return o }), people: dr.people.length ? dr.people : ["土豆"] };
+  preserveCfgKeys(S.cfg, c);   /* 種子旗標（含 mkSeed7/onion1/knownUr1）、種子紀錄等欄位一律保留，避免存檔遺失讓種子重跑 */
+  /* 改品名/改單位防呆：先算差異跳確認；單位是一對一改名時可把舊紀錄一起搬 */
+  const guard = planSpecChanges(S.cfg, c);
+  let moveMap = null;
+  if (guard) { const r = confirmSpecChanges(guard); if (!r.ok) return; moveMap = r.move }
+  c._note = "設定頁儲存";
+  try { await store.saveCfg(c, S.draftBase || JSON.parse(JSON.stringify(S.cfg))); S.editing = false; S.draftUndo = null; S.imp = null; S.draftBase = JSON.parse(JSON.stringify(c)); toast(msg); if (S.view === "Set") drawSet();
+    if (moveMap && Object.keys(moveMap.map).length) moveEntryUnits(moveMap).catch(err) } catch (e) { err(e) }
 }
 async function autoSuggest() {
   const ds = await store.listDays(30); if (ds.length < 3) return toast("紀錄少於 3 次，先累積幾天再用");
@@ -2090,6 +2234,8 @@ async function autoSuggest() {
 }
 
 /* ---------- Excel item import / export ---------- */
+/* 匯入時保留舊品項的換算 ur 與市場預設單位 mu（以前匯入會無聲丟掉）；mu 只在新單位字串還包含它時保留。純函式，可測試 */
+const impKeepOld = (match, it) => { if (!match) return it; if (match.ur && Object.keys(match.ur).length) it.ur = JSON.parse(JSON.stringify(match.ur)); if (match.mu && units(it).includes(match.mu)) it.mu = match.mu; return it };
 function downloadItems() {
   const src = S.draft || S.cfg;
   const rows = [["分類", "品名", "單位", "安全量", "必點", "點貨頻率", "市場", "市場必點"]];
@@ -2116,7 +2262,7 @@ $("#xlIn").onchange = async e => {
       const n = String(r[cN] ?? "").trim(); if (!n) continue;
       const c = (cC >= 0 && String(r[cC]).trim()) || lastCat; lastCat = c;
       if (!cats.includes(c)) cats.push(c);
-      const u = cU >= 0 ? String(r[cU] ?? "").trim() : "";
+      const u = cU >= 0 ? normUnitStr(r[cU] ?? "") : "";
       const m = cM >= 0 ? parseFloat(r[cM]) : NaN, rq = cR >= 0 && truthy(r[cR]);
       let match = old.find(i => !used.has(i.id) && i.c === c && i.n === n) || old.find(i => !used.has(i.id) && i.n === n);
       const id = match ? match.id : newId([...idPool, ...out]);
@@ -2126,13 +2272,14 @@ $("#xlIn").onchange = async e => {
       const kv = cK >= 0 ? String(r[cK] ?? "").trim() : (match ? (match.mko ? "只" : match.mk ? "V" : "") : "");
       if (/^(只|只市場|市場only)$/i.test(kv)) it.mko = 1; else if (/^(v|是|1|y|市|o|ｖ|Ｖ|兩)$/i.test(kv)) it.mk = 1;
       if ((it.mk || it.mko) && (cRM >= 0 ? truthy(r[cRM]) : !!(match && match.rm))) it.rm = 1;
+      impKeepOld(match, it);
       out.push(it);
     }
     if (!out.length) return toast("檔案裡沒有品項");
     const byId = new Map(old.map(i => [i.id, i]));
     const added = out.filter(i => !byId.has(i.id));
     const removed = old.filter(i => !out.some(o => o.id === i.id));
-    const changed = out.filter(i => { const o = byId.get(i.id); return o && (o.c !== i.c || (o.u || "") !== i.u || (+o.m || 0) !== (+i.m || 0) || !!o.r !== !!i.r || freqOf(o) !== freqOf(i) || !!o.mk !== !!i.mk || !!o.mko !== !!i.mko || !!o.rm !== !!i.rm) });
+    const changed = out.filter(i => { const o = byId.get(i.id); return o && (o.c !== i.c || (o.u || "") !== i.u || (+o.m || 0) !== (+i.m || 0) || !!o.r !== !!i.r || freqOf(o) !== freqOf(i) || !!o.mk !== !!i.mk || !!o.mko !== !!i.mko || !!o.rm !== !!i.rm || JSON.stringify(o.ur || {}) !== JSON.stringify(i.ur || {}) || (o.mu || "") !== (i.mu || "")) });
     S.imp = { items: out, cats, added, removed, changed, byId, people: base.people };
     S.editing = true; drawImp();
     $("#impBox").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -2141,10 +2288,10 @@ $("#xlIn").onchange = async e => {
 function drawImp() {
   const m = S.imp, box = $("#impBox"); if (!box) return;
   const desc = (o, i) => { const d = []; if (o.c !== i.c) d.push(`${o.c}→${i.c}`); if ((o.u || "") !== i.u) d.push(`單位 ${o.u || "—"}→${i.u || "—"}`);
-    if ((+o.m || 0) !== (+i.m || 0)) d.push(`安全 ${minOf(o) || "—"}→${minOf(i) || "—"}`); if (!!o.r !== !!i.r) d.push(i.r ? "設為必點" : "取消必點"); if (freqOf(o) !== freqOf(i)) d.push(freqLabel(freqOf(i)) || "改回每天點"); return d.join("，") };
+    if ((+o.m || 0) !== (+i.m || 0)) d.push(`安全 ${minOf(o) || "—"}→${minOf(i) || "—"}`); if (!!o.r !== !!i.r) d.push(i.r ? "設為必點" : "取消必點"); if (freqOf(o) !== freqOf(i)) d.push(freqLabel(freqOf(i)) || "改回每天點"); if (JSON.stringify(o.ur || {}) !== JSON.stringify(i.ur || {})) d.push("換算有變"); if ((o.mu || "") !== (i.mu || "")) d.push(`市場單位 ${o.mu || "—"}→${i.mu || "—"}`); return d.join("，") };
   box.innerHTML = `<div class="diffbox">
     <div>共 <b>${m.items.length}</b> 項，分類 ${m.cats.map(esc).join("、")}</div>
-    ${m.added.length ? `<div class="a">新增 ${m.added.length}：${m.added.map(i => esc(i.n + (i.u ? `(${i.u})` : ""))).join("、")}</div>` : ""}
+    ${m.added.length ? `<div class="a">新增 ${m.added.length}（在 Excel 改品名＝新品項，舊紀錄不跟隨）：${m.added.map(i => esc(i.n + (i.u ? `(${i.u})` : ""))).join("、")}</div>` : ""}
     ${m.changed.length ? `<div class="c">修改 ${m.changed.length}：${m.changed.map(i => `${esc(i.n)}（${esc(desc(m.byId.get(i.id), i))}）`).join("、")}</div>` : ""}
     ${m.removed.length ? `<div class="d">刪除 ${m.removed.length}：${m.removed.map(i => esc(i.n)).join("、")}</div>` : ""}
     ${!m.added.length && !m.changed.length && !m.removed.length ? `<div>內容和目前一樣（可能只調了順序）</div>` : ""}
