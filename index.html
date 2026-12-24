@@ -442,9 +442,6 @@ details.panel>summary{font-size:17px;font-weight:900;cursor:pointer;min-height:4
     <div class="kp-quick">
       <button class="ok hide" id="kpOk" hidden>夠用</button>
       <button class="z" id="kpZero">缺貨（0）</button>
-      <button class="ok" id="kpSame">同上次</button>
-      <button id="kpMinus">－1</button>
-      <button id="kpPlus">＋1</button>
       <button data-k="half">½</button>
       <button id="kpClear">清除</button>
     </div>
@@ -1200,7 +1197,6 @@ function renderKp() {
   sf.style.borderColor = mn && v0 != null && v0 < mn ? "var(--low)" : "";
   $("#kpGo").classList.toggle("arm", !!(k.arm && bad));
   $("#kpGo").textContent = k.arm && bad ? "沒錯，確定" : S.cont ? "確定・下一項未點" : "確定";
-  const sm = $("#kpSame"); sm.textContent = pe && !isOk(pe) ? `同上次 ${qtyText(it, pe)}` : "同上次（無）"; sm.disabled = !(pe && !isOk(pe)); sm.style.opacity = sm.disabled ? .45 : "";
   const ub2 = $("#kpUndo"), L = S.lastSave;
   if (L && L.id !== it.id && L.date === S.date && L.loc === LOC) { ub2.classList.remove("hide"); ub2.textContent = `↩ 復原上一項「${L.name}」` } else ub2.classList.add("hide");
 }
@@ -1291,13 +1287,6 @@ $("#anOk").onclick = () => { $("#anom").classList.add("hide"); $("#kpGo").click(
 $("#kpPrev").onclick = () => step(-1);
 $("#kpOk").onclick = () => { const it = itemById(S.kp.id); if (mustQty(it)) return toast(`${it.n} 一定要點數量`); store.setCount(S.date, it.id, { ok: 1, by: S.me, t: Date.now(), n: it.n, u: it.u, c: it.c }); step(1) };
 $("#kpZero").onclick = () => { const it = itemById(S.kp.id), vals = {}; units(it).forEach(u => vals[u] = 0); snapshotSave(it); store.setCount(S.date, it.id, buildEntry(it, vals)); S.savedIds.add(it.id); step(1) };
-$("#kpSame").onclick = () => { const it = itemById(S.kp.id), entry = entryFromPrev(it, pcounts()[it.id]);
-  if (!entry) return toast(`${it.n} 上次沒有數量`);
-  snapshotSave(it); store.setCount(S.date, it.id, entry); S.savedIds.add(it.id); step(1) };
-const kpAdj = d => { const k = S.kp, u = k.u, cur = kpValue(u) ?? 0;
-  k.bufs[u] = fmt(Math.max(0, cur + d)); k.fresh[u] = false; k.touched[u] = true; k.arm = false; renderKp() };
-$("#kpPlus").onclick = () => kpAdj(1);
-$("#kpMinus").onclick = () => kpAdj(-1);
 $("#kpUndo").onclick = undoLastSave;
 $("#kpClear").onclick = () => { snapshotSave(itemById(S.kp.id)); store.setCount(S.date, S.kp.id, null); S.savedIds.delete(S.kp.id); S.kp.us.forEach(u => { S.kp.bufs[u] = ""; S.kp.fresh[u] = true }); S.kp.touched = {}; S.kp.arm = false; renderKp() };
 $("#kpClose").onclick = closeKp;
